@@ -29,8 +29,16 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project, !hidden);
-  Win32Window::Point origin(80, 50);
-  Win32Window::Size size(1080, 720);
+  // In the middle, and never larger than the screen has room for.
+  RECT area{0, 0, 1080, 720};
+  ::SystemParametersInfo(SPI_GETWORKAREA, 0, &area, 0);
+  const double scale = ::GetDpiForSystem() / 96.0;
+  const int room_x = static_cast<int>((area.right - area.left) / scale);
+  const int room_y = static_cast<int>((area.bottom - area.top) / scale);
+  const int width = std::min(1080, room_x), height = std::min(720, room_y);
+  Win32Window::Point origin(static_cast<int>(area.left / scale) + (room_x - width) / 2,
+                            static_cast<int>(area.top / scale) + (room_y - height) / 2);
+  Win32Window::Size size(width, height);
   if (!window.Create(L"IngUn Desk", origin, size)) {
     return EXIT_FAILURE;
   }
