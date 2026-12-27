@@ -390,7 +390,7 @@ class AppState extends ChangeNotifier {
       filesOnly: filesOnly,
       quality: quality,
       dialAgain: (pass) async => Link.dial(await _reach(t.id, t.host, t.port), _big(await compute(passwordKey, (pass, id!)))),
-    );
+    )..peerName = known == null || known.name.isEmpty && known.alias.isEmpty ? '' : known.label;
     clients.add(s);
     front = s;
     var kept = false;

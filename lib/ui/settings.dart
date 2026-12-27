@@ -99,6 +99,7 @@ class _SettingsState extends State<_Settings> {
                 Flexible(
                   child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(24, 0, 24, 20), children: [
                     title('s.device'),
+                    const SizedBox(height: 8),
                     TextField(
                         controller: _name,
                         maxLength: 40,

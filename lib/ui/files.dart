@@ -154,7 +154,7 @@ class _FilesPageState extends State<FilesPage> {
                 child: Row(children: [
                   Icon(systemIcon(here ? systemName : c.peerOs), size: 17, color: cs.onSurfaceVariant),
                   const SizedBox(width: 7),
-                  Expanded(child: Text(f.path.isEmpty ? tr(here ? 'here' : 'there') : f.path, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(f.path.isEmpty ? tr(here ? 'here' : 'there') : _folderName(f.path), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
                 ]),
               ),
             ),
@@ -268,3 +268,6 @@ class _FilesPageState extends State<FilesPage> {
         ]),
       );
 }
+
+/// The last part of a path from any system, and the path itself for a drive.
+String _folderName(String path) => path.split(RegExp(r'[/\\]')).lastWhere((x) => x.isNotEmpty, orElse: () => path);
