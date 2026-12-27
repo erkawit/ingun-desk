@@ -62,6 +62,21 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   switch (message) {
+    case WM_ENDSESSION:
+      // An installer asks open copies to end, so that it can replace them.
+      // Closing the window would only hide it.
+      if (wparam && (lparam & ENDSESSION_CLOSEAPP)) {
+        ::PostQuitMessage(0);
+        return 0;
+      }
+      break;
+    case WM_SETFOCUS:
+      // Other programs (window switchers, automation) may focus the frame,
+      // where key presses would go nowhere.
+      if (flutter_controller_ && flutter_controller_->view()) {
+        ::SetFocus(flutter_controller_->view()->GetNativeWindow());
+      }
+      return 0;
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
