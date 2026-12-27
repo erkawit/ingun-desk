@@ -64,13 +64,13 @@ String randomToken([int bytes = 16]) => base64Url.encode(randomBytes(bytes)).rep
 /// A password for the device [id] as SPAKE2 uses it. Slow on purpose, for
 /// copies of the settings file; run it with compute.
 String passwordKey((String password, String id) a) {
-  final d = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))..init(Pbkdf2Parameters(utf8.encode('ingun-remote:${a.$2}'), 20000, 40));
+  final d = PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))..init(Pbkdf2Parameters(utf8.encode('ingun-desk:${a.$2}'), 20000, 40));
   final n = _number(d.process(utf8.encode(a.$1))) % ECCurve_secp256r1().n;
   return n.toRadixString(16).padLeft(64, '0');
 }
 
 /// No password: the person at the other device is asked instead.
-final BigInt noPassword = _number(sha256.convert(utf8.encode('ingun-remote:ask')).bytes) % ECCurve_secp256r1().n;
+final BigInt noPassword = _number(sha256.convert(utf8.encode('ingun-desk:ask')).bytes) % ECCurve_secp256r1().n;
 
 Uint8List hkdf(List<int> key, String info, int length) {
   final prk = Hmac(sha256, List.filled(32, 0)).convert(key).bytes;

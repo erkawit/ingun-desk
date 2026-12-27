@@ -4,10 +4,10 @@ project(runner LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "ingun_remote")
+set(BINARY_NAME "ingun-desk")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.ingun.ingun_remote")
+set(APPLICATION_ID "com.ingun.desk")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -126,3 +126,8 @@ if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
   install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# What the installers and the window need besides the app itself.
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/icons" DESTINATION "${CMAKE_INSTALL_PREFIX}/share" COMPONENT Runtime)
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/share/com.ingun.desk.desktop" DESTINATION "${CMAKE_INSTALL_PREFIX}/share" COMPONENT Runtime)
+install(PROGRAMS "${CMAKE_CURRENT_SOURCE_DIR}/share/uninstall.sh" DESTINATION "${CMAKE_INSTALL_PREFIX}/share" COMPONENT Runtime)

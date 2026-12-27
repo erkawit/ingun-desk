@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ingun_remote/core/lan.dart';
-import 'package:ingun_remote/core/link.dart';
-import 'package:ingun_remote/core/meet.dart';
-import 'package:ingun_remote/core/pake.dart';
+import 'package:ingun_desk/core/lan.dart';
+import 'package:ingun_desk/core/link.dart';
+import 'package:ingun_desk/core/meet.dart';
+import 'package:ingun_desk/core/pake.dart';
 
 /// Two ends of a line in memory. What [spy] returns is what arrives.
 class Line implements Wire {

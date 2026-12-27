@@ -8,7 +8,7 @@ import 'meet.dart';
 
 /// Product site. It also tells the app where the meeting server is, so that
 /// it can move without a new version of the app.
-const website = 'https://ingun-remote.vercel.app';
+const website = 'https://ingun-desk.vercel.app';
 const repository = 'https://github.com/erkawit/ingun-desk';
 
 /// How devices reach each other. Nothing here is trusted: what passes through
@@ -42,7 +42,7 @@ class Config {
   static Future<Config?> fetch([String site = website]) async {
     final c = HttpClient()
       ..connectionTimeout = const Duration(seconds: 8)
-      ..userAgent = 'IngUn-Remote';
+      ..userAgent = 'IngUn-Desk';
     try {
       final r = await (await c.getUrl(Uri.parse('$site/api/config'))).close().timeout(const Duration(seconds: 8));
       if (r.statusCode != 200) return null;

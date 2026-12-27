@@ -24,6 +24,10 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>$(PRODUCT_COPYRIGHT)</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>IngUn Desk finds and connects to your other devices on this network.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>IngUn Desk plays the sound of the device you are connected to. It does not record.</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>

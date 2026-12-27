@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=IngUn Desk
+GenericName=Remote Desktop
+GenericName[th]=รีโมตเดสก์ท็อป
+Comment=Control your other devices from here
+Comment[th]=ควบคุมอุปกรณ์เครื่องอื่นจากเครื่องนี้
+Exec=@EXEC@
+Icon=com.ingun.desk
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=remote;desktop;control;รีโมต;ควบคุม;
+StartupWMClass=com.ingun.desk
+Actions=remove;
+
+[Desktop Action remove]
+Name=Uninstall IngUn Desk
+Name[th]=ถอนการติดตั้ง IngUn Desk
+Exec=@REMOVE@

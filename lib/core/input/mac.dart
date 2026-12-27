@@ -81,7 +81,8 @@ class MacInjector extends Injector {
   }
 
   _Point get _here {
-    final s = screen, (x, y) = at;
+    final s = screen;
+    final (x, y) = at;
     return Struct.create<_Point>()
       ..x = (s?.x ?? 0) + x * ((s?.width ?? 1) - 1)
       ..y = (s?.y ?? 0) + y * ((s?.height ?? 1) - 1);
@@ -105,7 +106,8 @@ class MacInjector extends Injector {
   @override
   void button(MouseKey k, bool down) {
     if (down) {
-      final now = DateTime.now(), p = _here, (x, y) = _where;
+      final now = DateTime.now(), p = _here;
+      final (x, y) = _where;
       final near = (p.x - x).abs() < 5 && (p.y - y).abs() < 5;
       _clicks = near && now.difference(_last).inMilliseconds < 500 ? _clicks + 1 : 1;
       _last = now;

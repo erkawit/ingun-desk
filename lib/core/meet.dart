@@ -181,7 +181,7 @@ class Meet extends ChangeNotifier {
   }
 }
 
-String deskTopic(String id) => 'ingun-remote:$id';
+String deskTopic(String id) => 'ingun-desk:$id';
 
 /// The controller's line to the host [id]. Answers come over a topic of its
 /// own with a name that cannot be guessed.
@@ -193,7 +193,7 @@ class CloudWire implements Wire {
   final _in = StreamController<Map<String, dynamic>>();
 
   static Future<CloudWire> open(Meet meet, String id) async {
-    final own = 'ingun-remote:r:${randomToken()}', to = deskTopic(id);
+    final own = 'ingun-desk:r:${randomToken()}', to = deskTopic(id);
     // Our own device's topic stays entered.
     if (meet._topics.containsKey(to)) throw const LinkError('self');
     late final CloudWire w;
@@ -266,7 +266,7 @@ class CloudDesk {
 
   void _take(Map<String, dynamic> m) {
     final from = m['r'];
-    if (from is! String || !from.startsWith('ingun-remote:r:') || from.length > 60) return;
+    if (from is! String || !from.startsWith('ingun-desk:r:') || from.length > 60) return;
     final known = _callers[from];
     if (known != null) return known._in.add(m);
     if (!awake()) return;

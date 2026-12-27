@@ -10,7 +10,7 @@ import 'link.dart';
 /// Both the port that takes connections (TCP) and the one that answers who is
 /// here (UDP).
 const lanPort = 47820;
-const _question = 'ingun-remote?', _answer = 'ingun-remote!';
+const _question = 'ingun-desk?', _answer = 'ingun-desk!';
 
 /// Messages over a TCP connection, one JSON text per line.
 class SocketWire implements Wire {

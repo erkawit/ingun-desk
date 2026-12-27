@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hands">Lets a device that you allow touch and type on this screen while it is connected. It reads the text field in use only to type into it, and nothing is stored.</string>
+    <string name="ready">Ready for connections</string>
+    <string name="ready_id">ID %1$s</string>
+    <string name="sharing">%1$s sees this screen</string>
+    <string name="sharing_hint">Tap to open IngUn Desk and stop</string>
+    <string name="knock">%1$s wants to connect</string>
+    <string name="knock_hint">Tap to answer</string>
+    <string name="channel_ready">Waiting for connections</string>
+    <string name="channel_knock">Someone wants to connect</string>
+</resources>

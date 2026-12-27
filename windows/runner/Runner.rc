@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.ingun" "\0"
-            VALUE "FileDescription", "ingun_remote" "\0"
+            VALUE "CompanyName", "IngUn" "\0"
+            VALUE "FileDescription", "IngUn Desk" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "ingun_remote" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.ingun. All rights reserved." "\0"
-            VALUE "OriginalFilename", "ingun_remote.exe" "\0"
-            VALUE "ProductName", "ingun_remote" "\0"
+            VALUE "InternalName", "IngUn Desk" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 IngUn. All rights reserved." "\0"
+            VALUE "OriginalFilename", "IngUnDesk.exe" "\0"
+            VALUE "ProductName", "IngUn Desk" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -61,7 +61,7 @@ class Link {
   }
 
   static List<int> _transcript(String sid, Uint8List c, Uint8List h, Uint8List shared, BigInt w) => [
-        for (final part in [utf8.encode('ingun-remote-$protocolVersion'), utf8.encode(sid), c, h, shared, utf8.encode(w.toRadixString(16))])
+        for (final part in [utf8.encode('ingun-desk-$protocolVersion'), utf8.encode(sid), c, h, shared, utf8.encode(w.toRadixString(16))])
           ...[part.length >> 8, part.length & 255, ...part],
       ];
 
@@ -149,12 +149,13 @@ class Guard {
 
 /// The host's half of the handshake for one caller.
 class Greeter {
-  Greeter(this.wire, this.doors, this.guard, {required this.onLink, required this.onWrong}) {
+  Greeter(this.wire, this.doors, this.guard, {required this.onLink, required this.onWrong, this.id = ''}) {
     _sub = wire.messages.listen(_take, onDone: _gone, onError: (Object _) {});
     _late = Timer(const Duration(seconds: 20), _gone);
   }
 
   final Wire wire;
+  final String id;
   final Doors Function() doors;
   final Guard guard;
   final void Function(Link) onLink;
@@ -187,6 +188,9 @@ class Greeter {
     if (_link != null) return _link!._take(m);
     try {
       switch (m['t']) {
+        // Somebody typed our network address and needs the ID for the password.
+        case 'who' when _commit == null:
+          wire.send({'t': 'me', 'id': id});
         case 'hi' when _commit == null:
           if (m['v'] != protocolVersion) return _no('version');
           final open = doors();
