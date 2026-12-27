@@ -69,7 +69,7 @@ void request(const char* interface, const char* method, const std::function<GVar
         auto* sent = static_cast<Sent*>(d);
         g_autoptr(GError) error = nullptr;
         g_autoptr(GVariant) v = g_dbus_connection_call_finish(G_DBUS_CONNECTION(o), r, &error);
-        if (error != nullptr) {
+        if (v == nullptr) {
           g_warning("portal: %s", error->message);
           g_dbus_connection_signal_unsubscribe(bus, sent->id);
           sent->answer(2, nullptr);
