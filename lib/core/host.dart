@@ -147,6 +147,7 @@ class HostSession extends Session {
   }
 
   Future<MediaStream> _capture() async {
+    await setUpWebRtc();
     var id = screenId;
     if (!Platform.isAndroid) {
       // The capture finds a screen only after it was listed.

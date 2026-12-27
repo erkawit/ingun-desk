@@ -85,6 +85,7 @@ class ClientSession extends Session {
           touch();
         case 'sdp':
           if (!_ready) {
+            await setUpWebRtc();
             await renderer.initialize();
             _ready = true;
           }

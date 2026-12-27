@@ -30,7 +30,8 @@ public static class Ui {
   static void Key(byte vk, bool up) { keybd_event(vk, (byte)MapVirtualKey(vk, 0), (up ? 2u : 0u) | (vk == 46 || vk == 40 ? 1u : 0u), UIntPtr.Zero); System.Threading.Thread.Sleep(30); }
   public static void Press(byte mod, byte vk) { if (mod != 0) Key(mod, false); Key(vk, false); Key(vk, true); if (mod != 0) Key(mod, true); }
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
-  public static void CloseFront() { PostMessage(GetForegroundWindow(), 0x10, IntPtr.Zero, IntPtr.Zero); }
+  // What the X in the title bar sends.
+  public static void CloseFront() { PostMessage(GetForegroundWindow(), 0x112, (IntPtr)0xF060, IntPtr.Zero); }
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   public static uint FrontProcess() { uint pid; GetWindowThreadProcessId(GetForegroundWindow(), out pid); return pid; }
   public static string Front() { var s = new StringBuilder(200); GetWindowText(GetForegroundWindow(), s, 200); return s.ToString(); }

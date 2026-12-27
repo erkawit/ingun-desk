@@ -340,7 +340,7 @@ bool _soundWorks() {
   }
 }
 
-/// Once, before the first connection.
+/// Before anything else of WebRTC, as each of its calls starts it.
 Future<void> setUpWebRtc() async {
   if (_setUp) return;
   if (Platform.isLinux) {

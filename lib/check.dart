@@ -96,14 +96,18 @@ Future<void> runCheck(String report) async {
       await until(() => h.chat.any((l) => l.text == 'สวัสดี' && !l.mine), 'message', 5);
       return null;
     });
-    await c.end('stopped');
+    await step('changes the one-time password', () async {
+      final used = app.oncePassword;
+      await c.end('stopped');
+      await until(() => app.oncePassword != used, 'a new password', 10);
+      return null;
+    });
   }
   await step('meets over the internet', () async {
     await until(() => app.meet.online, 'meeting server', 20);
     // A second place at the server, as another device would have.
     final other = Meet(app.config.meet)..start();
     try {
-      await until(() => other.online, 'second line', 20);
       final t = Stopwatch()..start();
       final key = BigInt.parse(passwordKey((app.oncePassword, app.id)), radix: 16);
       final l = await Link.dial(await CloudWire.open(other, app.id), key);

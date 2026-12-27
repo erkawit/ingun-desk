@@ -112,7 +112,8 @@ class Desktop {
   static Window? _setup;
   static void setupWindow(Size s) {
     final w = _setup = WindowManager.instance.getCurrent() ?? WindowManager.instance.getAll().firstOrNull;
-    if (w == null) return;
+    // On a Mac, the runner has made it so before it appeared.
+    if (w == null || Platform.isMacOS) return;
     w
       ..title = 'IngUn Desk'
       ..titleBarStyle = TitleBarStyle.hidden
