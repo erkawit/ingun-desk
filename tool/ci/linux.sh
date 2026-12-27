@@ -50,6 +50,6 @@ sh "$HOME/.local/lib/ingun-desk/share/uninstall.sh"
 # The package.
 sudo apt-get install -yq ./dist/IngUn-Desk.deb
 INGUN_DESK_DATA=$(mktemp -d) ingun-desk > shots/log-deb.txt 2>&1 & sleep 8
-running /opt/ingun-desk/ingun-desk || fail "The packaged app did not open"
-pkill -f ^/opt/ingun-desk; sudo apt-get remove -yq ingun-desk
+pgrep -x ingun-desk > /dev/null || fail "The packaged app did not open"
+pkill -x ingun-desk; sudo apt-get remove -yq ingun-desk
 ! grep -E "Unhandled Exception|EXCEPTION CAUGHT|Fatal" shots/log*.txt

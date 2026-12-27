@@ -15,4 +15,12 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
   }
+
+  /// AppKit takes the keyboard from the content when the frame changes, as it
+  /// does for the installer's window.
+  override var styleMask: NSWindow.StyleMask {
+    didSet {
+      if let c = contentViewController, firstResponder === self { makeFirstResponder(c) }
+    }
+  }
 }
