@@ -1,0 +1,6 @@
+
+(com.ingun.desk:5122): Atk-CRITICAL **: 11:20:53.820: atk_socket_embed: assertion 'plug_id != NULL' failed
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
