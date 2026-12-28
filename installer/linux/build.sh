@@ -43,7 +43,7 @@ Priority: optional
 Depends: libgtk-3-0t64 | libgtk-3-0, libasound2t64 | libasound2, libpulse0, libayatana-appindicator3-1, libxtst6, libxi6, libgbm1, libdrm2, libegl1, libgl1, libgles2
 Recommends: pipewire-pulse | pulseaudio, xdg-utils
 Homepage: https://ingun-desk.vercel.app
-Description: Remote desktop between Windows, macOS, Linux and Android
+Description: Remote desktop for Windows, macOS and Linux, also from Android
  See the screen of another device, use its mouse and keyboard, send files
  and chat, over an encrypted direct connection.
 C

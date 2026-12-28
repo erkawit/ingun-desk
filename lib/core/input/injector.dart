@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-import '../native.dart';
 import 'linux.dart';
 import 'mac.dart';
 import 'windows.dart';
@@ -28,7 +27,6 @@ abstract class Injector {
       if (Platform.isWindows) return WindowsInjector();
       if (Platform.isMacOS) return MacInjector();
       if (Platform.isLinux) return LinuxInjector.open();
-      if (Platform.isAndroid) return AndroidInjector();
     } catch (_) {
       // Shown as "view only".
     }
@@ -100,67 +98,3 @@ abstract class Injector {
 
 /// The system's code for each USB key code.
 Map<int, int> reversed(Map<int, PhysicalKeyboardKey> m) => {for (final MapEntry(:key, :value) in m.entries) value.usbHidUsage: key};
-
-/// Android: gestures and buttons of the accessibility service.
-class AndroidInjector extends Injector {
-  @override
-  Future<bool> get allowed async => await Native.call<bool>('canControl') ?? false;
-  @override
-  Future<void> ask() => Native.call<void>('askControl');
-
-  ScreenInfo _full = const ScreenInfo('0', 'Android', 0, 0, 1, 1, primary: true);
-  @override
-  List<ScreenInfo> screens() => [_full];
-
-  /// The real size, which changes when the phone is turned.
-  Future<void> measure() async {
-    final m = await Native.call<Map<Object?, Object?>>('screen');
-    if (m != null) _full = ScreenInfo('0', 'Android', 0, 0, (m['w'] as int).toDouble(), (m['h'] as int).toDouble(), primary: true);
-  }
-
-  @override
-  void move(double x, double y) {
-    if (_buttons.contains(MouseKey.left)) Native.send('touchMove', {'x': x, 'y': y});
-  }
-
-  @override
-  void button(MouseKey k, bool down) {
-    final (x, y) = at;
-    if (k == MouseKey.left) return Native.send(down ? 'touchDown' : 'touchUp', {'x': x, 'y': y});
-    if (!down) return;
-    // The mouse buttons that a phone does not have, as other tools use them.
-    Native.send('global', {'what': k == MouseKey.middle ? 'home' : 'back'});
-  }
-
-  @override
-  void wheel(double dx, double dy) {
-    final (x, y) = at;
-    Native.send('scroll', {'x': x, 'y': y, 'dx': dx, 'dy': dy});
-  }
-
-  @override
-  void key(int usage, bool down) {
-    if (!down) return;
-    final what = switch (usage) {
-      0x70029 => 'back', // Escape
-      0x7002a => 'erase', // Backspace
-      0x7004c => 'delete',
-      0x70028 || 0x70058 => 'enter',
-      0x7004a => 'home',
-      0x70050 => 'left',
-      0x7004f => 'right',
-      _ => null,
-    };
-    if (what != null) return Native.send('global', {'what': what});
-    final ctrl = [0x700e0, 0x700e4, 0x700e3, 0x700e7].any(holds);
-    if (ctrl) {
-      final edit = switch (usage) { 0x70004 => 'selectAll', 0x70006 => 'copy', 0x70019 => 'paste', 0x7001b => 'cut', _ => null };
-      if (edit != null) Native.send('global', {'what': edit});
-    }
-  }
-
-  @override
-  Future<void> text(String s) => Native.call<void>('type', {'text': s});
-  @override
-  Future<void> lock() => Native.call<void>('global', {'what': 'lock'});
-}

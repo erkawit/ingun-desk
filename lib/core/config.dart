@@ -12,8 +12,9 @@ import 'meet.dart';
 const website = 'https://ingun-desk.vercel.app';
 const repository = 'https://github.com/erkawit/ingun-desk';
 
-/// How devices reach each other. Nothing here is trusted: what passes through
-/// these servers is sealed between the two devices.
+/// How devices reach each other. What passes through the meeting server is
+/// sealed between the two devices. The account server sees the password of the
+/// account, so only the website may name another one, over a safe line.
 class Config {
   const Config(this.meet, this.ice, [this.account]);
   final MeetServer meet;
@@ -51,7 +52,8 @@ class Config {
     try {
       final r = await (await c.getUrl(Uri.parse('$site/api/config'))).close().timeout(const Duration(seconds: 8));
       if (r.statusCode != 200) return null;
-      return of(jsonDecode(await utf8.decodeStream(r).timeout(const Duration(seconds: 8))));
+      final said = of(jsonDecode(await utf8.decodeStream(r).timeout(const Duration(seconds: 8))));
+      return said == null || !said.meet.url.startsWith('https://') || said.account?.url.startsWith('https://') == false ? null : said;
     } catch (e) {
       debugPrint('config: $e');
       return null;

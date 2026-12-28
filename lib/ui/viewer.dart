@@ -161,7 +161,7 @@ class _ViewerState extends State<Viewer> {
                 _keysMenu(control),
                 button(Icons.folder_copy_outlined, 'files', c.perms.files ? () => _show(_Panel.files) : null, on: _panel == _Panel.files),
                 Badge(isLabelVisible: c.unread > 0, label: Text('${c.unread}'), offset: const Offset(-4, 4), child: button(Icons.chat_bubble_outline, 'chat', () => _show(_Panel.chat), on: _panel == _Panel.chat)),
-                if (c.perms.audio && c.peerOs != 'macos' && c.peerOs != 'android') button(c.muted ? Icons.volume_off_outlined : Icons.volume_up_outlined, c.muted ? 'unmute' : 'mute', () => c.mute(!c.muted)),
+                if (c.perms.audio && c.peerOs != 'macos') button(c.muted ? Icons.volume_off_outlined : Icons.volume_up_outlined, c.muted ? 'unmute' : 'mute', () => c.mute(!c.muted)),
                 button(c.viewOnly ? Icons.visibility : Icons.visibility_outlined, c.viewOnly ? 'viewOff' : 'viewOnly', () => setState(() {
                       if (!c.viewOnly) c.releaseKeys();
                       c.viewOnly = !c.viewOnly;
@@ -216,15 +216,11 @@ class _ViewerState extends State<Viewer> {
   Widget _keysMenu(bool control) {
     final mac = c.peerOs == 'macos';
     final all = <(String, VoidCallback)>[
-      if (c.peerOs == 'android') ...[
-        for (final a in ['home', 'back', 'recents', 'notifications']) (tr('k.$a'), () => c.act(a)),
-      ] else ...[
-        (tr('k.meta'), () => c.chord(const [Usb.meta])),
-        (tr('k.switch'), () => c.chord([mac ? Usb.meta : Usb.alt, Usb.tab])),
-        (tr('k.tasks'), c.taskManager),
-        if (!mac) (tr('k.shot'), () => c.chord(const [Usb.printScreen])),
-        ('Esc', () => c.chord(const [Usb.escape])),
-      ],
+      (tr('k.meta'), () => c.chord(const [Usb.meta])),
+      (tr('k.switch'), () => c.chord([mac ? Usb.meta : Usb.alt, Usb.tab])),
+      (tr('k.tasks'), c.taskManager),
+      if (!mac) (tr('k.shot'), () => c.chord(const [Usb.printScreen])),
+      ('Esc', () => c.chord(const [Usb.escape])),
       (tr('k.paste'), () async => c.typeText((await Clipboard.getData('text/plain'))?.text ?? '')),
       (tr('k.lock'), () => c.act('lock')),
     ];
@@ -409,9 +405,6 @@ class _PictureState extends State<_Picture> {
           // Hold, then move: drags what is under the mouse.
           _dragging = true;
           c.press(0, true);
-        } else if (c.peerOs == 'android') {
-          _dragging = true;
-          c.press(0, true);
         } else {
           _most = 9;
           c.click(1);
@@ -494,13 +487,6 @@ class _PictureState extends State<_Picture> {
     if (!c.canControl) return KeyEventResult.ignored;
     final u = e.physicalKey.usbHidUsage;
     if (u >> 16 != 7) return KeyEventResult.ignored;
-    // A phone takes text; it has no keys.
-    final t = e.character;
-    final held = _down.any((k) => k >= 0x700e0 && k != Usb.shift && k != 0x700e5);
-    if (c.peerOs == 'android' && !held && e is! KeyUpEvent && t != null && t.codeUnitAt(0) >= 32 && t.codeUnitAt(0) != 127) {
-      c.typeText(t);
-      return KeyEventResult.handled;
-    }
     if (e is KeyUpEvent) {
       _down.remove(u);
       c.key(u, false);
@@ -562,7 +548,7 @@ class _PictureState extends State<_Picture> {
           onKeyEvent: _key,
           child: MouseRegion(
             // The picture already holds the mouse of the other device.
-            cursor: c.canControl && c.peerOs != 'android' && isDesktop && !Platform.isLinux ? SystemMouseCursors.precise : MouseCursor.defer,
+            cursor: c.canControl && isDesktop && !Platform.isLinux ? SystemMouseCursors.precise : MouseCursor.defer,
             child: Listener(
               behavior: HitTestBehavior.opaque,
               onPointerHover: (e) {

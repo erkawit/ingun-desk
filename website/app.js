@@ -4,13 +4,13 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const icon = k => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); u.setAttribute("href", "#i-" + k); s.append(u); return s };
 const EN = {
   h1: "Your other computer, right in front of you",
-  sub: "See the screen of another device and use its mouse and keyboard from anywhere. IngUn Desk connects Windows, Mac, Linux and Android with each other.",
+  sub: "See the screen of a Windows, Mac or Linux computer and use its mouse and keyboard from anywhere, from another computer or an Android phone.",
   dev: "The app is built. The first release is being prepared for download.",
   cap: "Screenshots of the real app, connected to a sample computer, on mock-ups of the devices",
   t0: "What you can do with the other device",
   c1: "Connected in three steps", c2: "Open the app, type the ID and password of the other device, and press Connect. You are in. No password? Leave it empty to ask. Both devices show the same number to compare before the other side accepts.", c4: "An ID has 10 digits, belongs to one device only, and stays the same when you install the app again.", c3: "On the same network, the app finds nearby devices by itself, or you type an IP address. That works without internet, too.",
   k0: "Try it here (a simulation)",
-  p1: "Control a computer from your phone, or a phone from your computer", p2: "Tap right where you want, or use the screen as a touchpad for precise pointing. Zoom and scroll with two fingers. Ctrl, Alt, Tab and the arrow keys sit above the keyboard.", p3: "When someone is to control your phone, Android asks you before the screen is shared, every time. A notification stays there to stop it.", p4: "Home on Android", p5: "Matching numbers mean the right device",
+  p1: "Control a computer from your phone", p2: "Tap right where you want, or use the screen as a touchpad for precise pointing. Zoom and scroll with two fingers. Ctrl, Alt, Tab and the arrow keys sit above the keyboard.", p3: "A phone only controls. The Android app has nothing that lets anyone see or control the phone, and does not ask for such permissions.", p4: "Home on Android", p5: "Matching numbers mean the right device",
   f0: "All in one app", f1: "Files in both directions", f1b: "Two lists side by side. Pick files or whole folders, then send them over or bring them back.", f2: "Shared clipboard", f2b: "Copy text on one device and paste it on the other.", f3: "Chat while you work", f3b: "Write to each other without another app.", f4: "Hear the other device", f4b: "Sound comes from Windows and Linux. One click mutes it.", f5: "Several screens", f5b: "Switch between the monitors of the other computer.", f6: "Choose the picture", f6b: "Automatic, sharp, smooth or data saver. Change it at any time.",
   i1: "Easy to install, then it updates itself", i2: "The installer looks the same on Windows, Mac and Linux. Choose your options and press Install once.", i3: "The app tells you about a new version, downloads it, checks that it is the published file, and reopens when you press Update.",
   v0: "You open the door", v0b: "Nobody gets in without a password or your consent.", v6: "Beware of scams", v6b: "Banks, the police and public offices do not ask to control your device. Never give your ID or password to someone who called you first.", v7: "SHA-256 values for this version", v8: "Read the source code",
@@ -69,7 +69,7 @@ const button = (box, key, name) => {
   $(box).append(e);
 };
 const optional = (id, url) => { $(id).hidden = !R.published; $(id).firstElementChild.href = url };
-start(EN, ["IngUn Desk | รีโมตเดสก์ท็อปสำหรับ Windows, Mac, Linux และ Android", "IngUn Desk | Remote desktop for Windows, Mac, Linux and Android"], () => {
+start(EN, ["IngUn Desk | รีโมตเดสก์ท็อปสำหรับ Windows, Mac และ Linux ควบคุมได้จากมือถือ", "IngUn Desk | Remote desktop for Windows, Mac and Linux, also from your phone"], () => {
   $("herodl").replaceChildren(); $("dev").hidden = R.published;
   if (R.published) SYSTEMS.forEach(([k, n]) => button("herodl", k, n));
   for (const [k, n] of SYSTEMS) {

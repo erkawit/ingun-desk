@@ -69,6 +69,21 @@ String passwordKey((String password, String id) a) {
   return n.toRadixString(16).padLeft(64, '0');
 }
 
+/// Whether a password that stays would be among the first that somebody tries.
+bool easyPassword(String s) {
+  final t = s.toLowerCase();
+  if (t.length < 8 || t.split('').toSet().length < 5) return true;
+  // Only digits are mostly a birthday or a telephone number.
+  if (RegExp(r'^\d+$').hasMatch(t) && t.length < 14) return true;
+  // A row on the keyboard or a common word, with a little around it.
+  const known = ['password', 'passw0rd', 'p@ssw0rd', 'p@ssword', 'qwertyuiop', 'qwerty', 'asdfghjkl', 'asdf', 'zxcvbnm', 'abcdefgh', 'abcd', 'abc', 'iloveyou', 'welcome', 'admin', 'letmein', 'thailand', 'ingun', 'desk', '1234567890', '123456789', '12345678', '1234567', '123456', '12345', '1234', '123'];
+  var left = t.replaceAll(RegExp(r'[^\p{L}\p{M}\d@]', unicode: true), '');
+  for (final k in known) {
+    left = left.replaceAll(k, '');
+  }
+  return left.length < 4;
+}
+
 /// No password: the person at the other device is asked instead.
 final BigInt noPassword = _number(sha256.convert(utf8.encode('ingun-desk:ask')).bytes) % ECCurve_secp256r1().n;
 

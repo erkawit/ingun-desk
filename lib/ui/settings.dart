@@ -109,20 +109,19 @@ class _SettingsState extends State<_Settings> {
                           app.syncSoon();
                         }),
                     const SizedBox(height: 6),
-                    toggle('s.open', app.open, (v) {
-                      app.change(() => app.open = v);
-                      app.keepAwake();
-                    }),
-                    toggle('s.ask', app.askOpen, (v) => app.change(() => app.askOpen = v), 's.askHint'),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(tr('s.always')),
-                      subtitle: Text(tr(app.alwaysKey == null ? 's.alwaysOff' : 's.alwaysOn')),
-                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (app.alwaysKey != null) IconButton(tooltip: tr('delete'), onPressed: () => unawaited(app.setAlways(null)), icon: const Icon(Icons.delete_outline)),
-                        FilledButton.tonal(onPressed: _password, child: Text(tr(app.alwaysKey == null ? 's.set' : 's.changePw'))),
-                      ]),
-                    ),
+                    if (canHost) ...[
+                      toggle('s.open', app.open, (v) => app.change(() => app.open = v)),
+                      toggle('s.ask', app.askOpen, (v) => app.change(() => app.askOpen = v), 's.askHint'),
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(tr('s.always')),
+                        subtitle: Text(tr(app.alwaysKey == null ? 's.alwaysOff' : 's.alwaysOn')),
+                        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (app.alwaysKey != null) IconButton(tooltip: tr('delete'), onPressed: () => unawaited(app.setAlways(null)), icon: const Icon(Icons.delete_outline)),
+                          FilledButton.tonal(onPressed: _password, child: Text(tr(app.alwaysKey == null ? 's.set' : 's.changePw'))),
+                        ]),
+                      ),
+                    ],
                     if (isDesktop) ...[
                       toggle('s.autostart', _auto, (v) {
                         Desktop.setAutostart(v);
@@ -130,8 +129,10 @@ class _SettingsState extends State<_Settings> {
                       }),
                       toggle('s.stay', app.stay, (v) => app.change(() => app.stay = v), 's.stayHint'),
                     ],
-                    title('s.allowed'),
-                    PermSwitches(app.allowed, (p) => app.change(() => app.allowed = p)),
+                    if (canHost) ...[
+                      title('s.allowed'),
+                      PermSwitches(app.allowed, (p) => app.change(() => app.allowed = p)),
+                    ],
                     title('s.look'),
                     const SizedBox(height: 6),
                     SegmentedButton<ThemeMode>(
@@ -163,8 +164,10 @@ class _SettingsState extends State<_Settings> {
                       Text('${(app.textScale * 100).round()}%'),
                     ]),
                     toggle('s.bold', app.bold, (v) => app.change(() => app.bold = v)),
-                    title('s.control'),
-                    toggle('s.swap', app.swapCommand, (v) => app.change(() => app.swapCommand = v)),
+                    if (canHost) ...[
+                      title('s.control'),
+                      toggle('s.swap', app.swapCommand, (v) => app.change(() => app.swapCommand = v)),
+                    ],
                     title('s.net'),
                     ListTile(
                       contentPadding: EdgeInsets.zero,

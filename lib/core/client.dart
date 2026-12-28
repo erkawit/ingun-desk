@@ -53,6 +53,7 @@ class ClientSession extends Session {
   bool get canControl => perms.control && !viewOnly && phase == Phase.live;
   Timer? _statTimer, _patience, _lost;
   MediaStream? _stream;
+  String? _picture;
   bool _ready = false;
   int _tries = 0;
 
@@ -72,9 +73,11 @@ class ClientSession extends Session {
     try {
       switch (m['t']) {
         case 'yes':
-          peerId = '${m['id']}';
-          peerName = '${m['name']}';
-          peerOs = '${m['os']}';
+          peerId = plain(m['id'], 10);
+          peerName = plain(m['name'], 40);
+          peerOs = plain(m['os'], 10);
+          // Of version 1.0.0, which still let itself be controlled.
+          if (peerOs == 'android') return await end('noPhone');
           perms = Perms.of(m['perms']);
           _screens(m['screens']);
           screenId = m['screen'] as String?;
@@ -90,16 +93,21 @@ class ClientSession extends Session {
             _ready = true;
           }
           final c = await openPeer(ice);
+          _stream = null;
+          _picture = null;
           c.onDataChannel = useChannel;
           c.onTrack = (e) {
             if (e.streams.isEmpty || over) return;
             _stream = e.streams.first;
-            if (e.track.kind == 'video') {
-              renderer.srcObject = _stream;
-              touch();
-            }
+            if (e.track.kind == 'video') _picture = e.track.id;
           };
           await describe(m);
+          if (over) return;
+          // Not in onTrack: the plugin tells of a track before it has stored
+          // its stream, and a renderer given a stream the plugin does not know
+          // yet stays black for good.
+          await renderer.setSrcObject(stream: _stream, trackId: _picture);
+          touch();
           final a = await c.createAnswer();
           await c.setLocalDescription(a);
           link.send({'t': 'sdp', 'type': a.type, 'sdp': a.sdp});

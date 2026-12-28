@@ -1,3 +1,14 @@
+# IngUn Desk 1.0.1
+
+- **A phone only controls:** on Android, nobody can connect to see or control the phone any more. The accessibility service, screen sharing and their permissions are gone. A phone controls Windows, macOS and Linux.
+- **Coming back after a lost connection:** whoever returns may do only what you allowed before. In 1.0.0 they got the permissions from the settings instead, even if you had allowed less.
+- **Files only stays files only:** a request for files can no longer turn into one for the screen while you read it.
+- **One-time password:** it opens once, and the app then makes a new one.
+- **Permanent password:** passwords that are easy to guess are refused, and guessing gets slower.
+- **Files:** whoever is connected cannot open the app's own settings, where saved passwords are.
+- **Taking back a permission** now also stops files that are on their way.
+- **The picture always comes:** a connection could now and then stay black, although the mouse worked.
+
 # IngUn Desk 1.0.0
 
 - **Control another device:** see its screen and use its mouse and keyboard, between Windows, macOS, Linux and Android.

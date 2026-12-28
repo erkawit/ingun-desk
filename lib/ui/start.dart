@@ -9,6 +9,7 @@ import '../core/input/mac.dart';
 import '../core/lan.dart';
 import '../core/link.dart';
 import '../core/meet.dart';
+import '../core/pake.dart' show easyPassword;
 import '../core/session.dart';
 import '../desktop.dart';
 import '../i18n.dart';
@@ -36,6 +37,7 @@ class StartPage extends StatelessWidget {
                     ),
                 _SystemPermissions(),
                 LayoutBuilder(builder: (context, box) {
+                  if (!canHost) return _Control();
                   final a = _ThisDevice(), b = _Control();
                   if (box.maxWidth < 640) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [b, const SizedBox(height: 12), a]);
                   return IntrinsicHeight(
@@ -93,10 +95,7 @@ class _ThisDeviceState extends State<_ThisDevice> {
           height: 48,
           child: Row(children: [
             Expanded(child: Text(tr('thisDevice'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
-            Switch(value: app.open, onChanged: (v) {
-              app.change(() => app.open = v);
-              app.keepAwake();
-            }),
+            Switch(value: app.open, onChanged: (v) => app.change(() => app.open = v)),
           ]),
         ),
         Row(children: [
@@ -225,7 +224,7 @@ class _SystemPermissionsState extends State<_SystemPermissions> with WidgetsBind
   @override
   void initState() {
     super.initState();
-    if (!Platform.isMacOS && !Platform.isAndroid && !Platform.isLinux) return;
+    if (!Platform.isMacOS && !Platform.isLinux) return;
     WidgetsBinding.instance.addObserver(this);
     try {
       _input = Injector.create();
@@ -339,7 +338,7 @@ class _DevicesState extends State<_Devices> {
     setState(() => _looking = true);
     final found = <LanDevice>[];
     await for (final d in findLan()) {
-      if (d.id == app.id) continue;
+      if (d.id == app.id || d.os == 'android') continue;
       found.add(d);
       if (mounted) setState(() => _near = List.of(found));
     }
@@ -359,7 +358,9 @@ class _DevicesState extends State<_Devices> {
           child: Row(children: [Expanded(child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), ?action]),
         );
     Widget empty(String t) => Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(t, style: TextStyle(fontSize: 13.5, color: cs.onSurfaceVariant)));
-    final fav = app.peers.where((x) => x.favorite).toList(), recent = app.peers.where((x) => !x.favorite).where((x) => !app.mine.any((m) => m.id == x.id)).take(24).toList();
+    // Phones were reached with version 1.0.0; now they only control others.
+    final known = app.peers.where((x) => x.os != 'android');
+    final fav = known.where((x) => x.favorite).toList(), recent = known.where((x) => !x.favorite).where((x) => !app.mine.any((m) => m.id == x.id)).take(24).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (fav.isNotEmpty) ...[title(tr('favorites')), _grid([for (final x in fav) _peer(x)])],
       if (app.mine.isNotEmpty) ...[title(tr('a.mine')), _grid([for (final x in app.mine) _peer(app.peerFor(x.id), listed: app.peers.any((p) => p.id == x.id))])],
@@ -476,7 +477,7 @@ class _PasswordState extends State<_Password> {
 
   Future<void> _save() async {
     final t = _pw.text.trim();
-    if (t.length < 8 || _busy) return;
+    if (easyPassword(t) || _busy) return;
     setState(() => _busy = true);
     await app.setAlways(t);
     if (isDesktop && _auto && !Desktop.autostart) Desktop.setAutostart(true);
@@ -506,7 +507,7 @@ class _PasswordState extends State<_Password> {
               child: Text(tr('turnOff')),
             ),
           TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('cancel'))),
-          FilledButton(onPressed: _pw.text.trim().length >= 8 && !_busy ? _save : null, child: Text(tr('save'))),
+          FilledButton(onPressed: !easyPassword(_pw.text.trim()) && !_busy ? _save : null, child: Text(tr('save'))),
         ],
       );
 }

@@ -51,6 +51,30 @@ Future<List<Item>> places() async {
   return out;
 }
 
+/// The app's own settings, with saved passwords in them.
+String? privateFolder;
+
+/// Whether [path] is none of the business of whoever is connected, however it
+/// is written.
+Future<bool> isPrivate(String path) async {
+  if (path.isEmpty) return false;
+  try {
+    path = await Directory(path).resolveSymbolicLinks();
+  } on FileSystemException {
+    path = p.normalize(p.absolute(path));
+  }
+  final own = privateFolder;
+  if (own == null || !await Directory(own).exists()) return false;
+  for (var at = path;; at = p.dirname(at)) {
+    try {
+      if (await FileSystemEntity.identical(at, own)) return true;
+    } on FileSystemException {
+      // Not there, or locked.
+    }
+    if (p.dirname(at) == at) return false;
+  }
+}
+
 /// What is in [path], folders first.
 Future<List<Item>> listFolder(String path) async {
   if (path.isEmpty) return places();
@@ -181,12 +205,16 @@ class SendJob extends FileJob {
         final base = p.dirname(root);
         final type = await FileSystemEntity.type(root);
         if (type == FileSystemEntityType.notFound) throw FileSystemException('Not found', root);
+        if (await isPrivate(root)) throw FileSystemException('Not allowed', root);
         if (type == FileSystemEntityType.file) {
           all.add((root, p.basename(root), false, await File(root).length()));
           continue;
         }
         all.add((root, p.basename(root), true, 0));
+        final private = <String, bool>{};
         await for (final e in Directory(root).list(recursive: true, followLinks: false)) {
+          final folder = e is Directory ? e.path : p.dirname(e.path);
+          if (private[folder] ??= await isPrivate(folder)) continue;
           final rel = p.split(p.relative(e.path, from: base)).join('/');
           if (e is Directory) all.add((e.path, rel, true, 0));
           if (e is File) all.add((e.path, rel, false, await e.length()));

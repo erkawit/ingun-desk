@@ -7,7 +7,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
 
-/** Keeps the app's Dart side alive while RemoteService runs, even after its window is closed. */
+/** Keeps the app's Dart side, and with it a connection, while its window is closed and opened again. */
 class App : Application() {
     private var engine: FlutterEngine? = null
     lateinit var channel: MethodChannel
