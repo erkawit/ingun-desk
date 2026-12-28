@@ -27,6 +27,9 @@ pkill -f "^$APP"; sleep 2
 # Everything once, against itself.
 INGUN_DESK_DATA=$(mktemp -d) timeout 300 "$APP" --check="$PWD/shots/check.json" > shots/log.txt 2>&1 || { cat shots/check.json; fail "The check found something"; }
 cat shots/check.json
+# The check's click beside the window may have opened the desktop's menu, which
+# keeps the keyboard to itself.
+xdotool key Escape
 
 # The app updates itself.
 python3 tool/ci/releases.py 8123 dist/IngUn-Desk-Setup.run & R=$!
