@@ -1,0 +1,13 @@
+{
+ "knows this machine": "1 found",
+ "refuses a wrong password": "password",
+ "connects": "screens: [1024x768], control: true",
+ "takes the one-time password once": "password",
+ "shows the screen": "FAILED: TimeoutException: picture",
+ "moves the mouse": "(0.05, 0.6)",
+ "copies files both ways": "40 MB in 10931 ms",
+ "chats": true,
+ "meets over the internet": "862 ms",
+ "memory": "222 MB",
+ "done": true
+}
