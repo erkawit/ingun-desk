@@ -60,7 +60,8 @@ fresh; shot 6-home-light 5
 tap android.widget.EditText; adb shell input text 10.0.2.2; adb shell input keyevent 66; sleep 7; shot 8-waiting 0; import -window root shots/8-host-asks.png
 xdotool mousemove 795 631 click 1; sleep 6
 for w in $(xdotool search --onlyvisible --name 'IngUn Desk'); do xdotool windowminimize "$w"; done
-display -window root -resize '1280x800!' design/sample-desktop.jpg; sleep 8
+# It draws the picture, then ends with 1 all the same.
+display -window root -resize '1280x800!' design/sample-desktop.jpg || true; sleep 8
 shot 9-computer-light; adb shell cmd uimode night yes; shot 9-computer-dark 5
 adb shell input keyevent 3; fresh; shot 6-home-dark 5
 adb logcat -d | grep -E "flutter|IngUnDesk|AndroidRuntime" > shots/log.txt || true
