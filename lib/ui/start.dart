@@ -89,13 +89,16 @@ class _ThisDeviceState extends State<_ThisDevice> {
             : (const Color(0xFFE0A030), tr('lanOnly'));
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(tr('thisDevice'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
-          Switch(value: app.open, onChanged: (v) {
-            app.change(() => app.open = v);
-            app.keepAwake();
-          }),
-        ]),
+        SizedBox(
+          height: 48,
+          child: Row(children: [
+            Expanded(child: Text(tr('thisDevice'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600))),
+            Switch(value: app.open, onChanged: (v) {
+              app.change(() => app.open = v);
+              app.keepAwake();
+            }),
+          ]),
+        ),
         Row(children: [
           Container(width: 9, height: 9, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
           const SizedBox(width: 8),

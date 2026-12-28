@@ -7,7 +7,10 @@ import '../core/link.dart';
 import '../i18n.dart';
 import '../state.dart';
 
-Future<void> showAccount(BuildContext context) => showDialog<void>(context: context, builder: (_) => app.account == null ? const _SignIn() : const _Signed());
+Future<void> showAccount(BuildContext context) {
+  final page = app.account == null ? const _SignIn() : const _Signed();
+  return showDialog<void>(context: context, builder: (_) => page);
+}
 
 /// A password box with an eye to look at what was typed.
 class SecretField extends StatefulWidget {
@@ -34,6 +37,8 @@ class _SecretFieldState extends State<SecretField> {
         enableSuggestions: false,
         autofillHints: [widget.fresh ? AutofillHints.newPassword : AutofillHints.password],
         onChanged: widget.onChanged,
+        // Stays here, for another try if this one was wrong.
+        onEditingComplete: () {},
         onSubmitted: widget.onSubmitted,
         decoration: InputDecoration(
           hintText: widget.label,

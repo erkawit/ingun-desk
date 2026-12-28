@@ -30,6 +30,7 @@ class Config {
     [
       {'urls': ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302']},
     ],
+    AccountServer('https://jyqzeqbldhkpquamxilg.supabase.co', 'sb_publishable_mhwahpWUvKDYvfcFXMjRnQ_7LAoDBcB'),
   );
 
   Map<String, Object?> toJson() => {'url': meet.url, 'key': meet.key, 'ice': ice, 'account': ?account?.toJson()};

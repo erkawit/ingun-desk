@@ -12,8 +12,28 @@ Light, fast remote desktop between Windows, macOS, Linux and Android.
 - `lib/core/link.dart`: a caller proves the password with SPAKE2, so nobody on the way can guess it from what they see. All further messages are sealed with AES-GCM.
 - `lib/core/meet.dart`, `lib/core/lan.dart`: two devices find each other over Supabase Realtime by ID, or over the local network (port 47820, TCP and UDP). Only the sealed set-up messages pass through the meeting server.
 - `lib/core/host.dart`, `lib/core/client.dart`: picture, sound, input, chat, clipboard and files go straight between the devices over WebRTC, which encrypts them.
+- `lib/core/machine.dart`: the ten-digit ID, see below. `lib/core/account.dart`, `server/account.sql`: the optional IngUn account, which keeps favorites and history.
 - `lib/core/input/`: mouse and keyboard on each system. Android uses an accessibility service, Wayland the desktop's own portal.
 - `lib/setup/`: the installer's screens on Windows, Mac and Linux. `lib/updates.dart`: updates inside the app.
+
+## The ID of a device
+
+The ID is computed from a number that the machine already has, so nothing extra has to survive an uninstall. A register (`desk_claim` in `server/account.sql`) then confirms it. If another machine has the same ID, the register gives out a free one, and gives this machine the same one again after a new installation. It keeps the ID and a hash, never the machine's number.
+
+| System | Taken from | A new ID comes with |
+| --- | --- | --- |
+| Windows | UUID and serial numbers of the main board | another main board. Where a maker left the UUID out: a new installation of Windows |
+| macOS | hardware UUID | another logic board |
+| Linux | `/etc/machine-id`, or the board's serial number on ARM boards | a new installation of Linux |
+| Android | `ANDROID_ID` | a factory reset, or an APK signed with another key |
+
+People who share one computer share its ID.
+
+## The IngUn account
+
+One account for every IngUn app. Each app keeps its things in the same table under a name of its own (`sync('desk', …)`), so another app needs no change to the database. Passwords of devices never leave the device.
+
+To set up another server: create a Supabase project, run `server/account.sql`, turn off Authentication > Sign In / Providers > Email > Confirm email (or set up custom SMTP and keep it on), and set the variables below.
 
 ## Build
 
@@ -33,6 +53,8 @@ flutter build windows|macos|linux|apk --release
 | --- | --- | --- |
 | Actions secret | `INGUN_SIGNING_KEY` | Signs the APK. PKCS#8, base64; belongs to `android/signing/cert.pem`. Without it Android updates cannot be installed over older versions. |
 | Vercel | `MEET_URL`, `MEET_KEY` | Another Supabase project as the meeting server. Apps pick it up within hours. |
+| Vercel | `ACCOUNT_URL`, `ACCOUNT_KEY` | Another Supabase project for accounts and IDs. |
+| Vercel | `ACCOUNT_MAIL` | `1` once that project sends mail through its own SMTP server; the app then offers to replace a forgotten password. |
 | Vercel | `TURN_KEY_ID`, `TURN_KEY_TOKEN` | Cloudflare TURN, for networks that allow no direct connection. |
 
 ### Release
