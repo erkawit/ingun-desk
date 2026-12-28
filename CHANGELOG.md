@@ -7,6 +7,7 @@
 - **Permanent password:** passwords that are easy to guess are refused, and guessing gets slower.
 - **Files:** whoever is connected cannot open the app's own settings, where saved passwords are.
 - **Taking back a permission** now also stops files that are on their way.
+- **The picture always comes:** a connection could now and then stay black, although the mouse worked.
 
 # IngUn Desk 1.0.0
 

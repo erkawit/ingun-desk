@@ -71,7 +71,8 @@ Future<void> runCheck(String report) async {
   final c = app.clients.firstOrNull, h = app.hosts.firstOrNull;
   if (c != null && h != null) {
     await step('shows the screen', () async {
-      await until(() => c.stats.width > 0 && c.stats.fps > 0, 'picture');
+      // Received, and drawn.
+      await until(() => c.stats.width > 0 && c.stats.fps > 0 && c.renderer.videoWidth > 0, 'picture');
       // Some movement, and time to reach the full size.
       for (var i = 0; i < 60; i++) {
         c.move(0.3 + 0.2 * (i % 20) / 20, 0.4);
@@ -174,7 +175,7 @@ Future<void> runReach(List<String> args) async {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     final c = await app.connect(of('reach'), password: of('password'));
-    for (var i = 0; c.phase != Phase.live || c.stats.width == 0; i++) {
+    for (var i = 0; c.phase != Phase.live || c.stats.width == 0 || c.renderer.videoWidth == 0; i++) {
       if (c.over) throw StateError('${c.why}');
       if (i > 900) throw TimeoutException('picture');
       await Future<void>.delayed(const Duration(milliseconds: 100));
