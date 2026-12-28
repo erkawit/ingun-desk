@@ -40,6 +40,8 @@ if ($p.ExitCode -ne 0) { Fail 'The check found something' }
 # The app updates itself.
 $env:INGUN_DESK_DATA = "$env:RUNNER_TEMP\update"
 $server = Start-Process python 'tool\ci\releases.py', '8123', 'dist\IngUn-Desk-Setup.exe' -PassThru -WindowStyle Hidden
+# The app looks for updates once as it opens, so the server has to be up by then.
+for ($i = 0; $i -lt 60 -and -not (Test-NetConnection 127.0.0.1 -Port 8123 -InformationLevel Quiet -WarningAction SilentlyContinue); $i++) { Start-Sleep 1 }
 $env:INGUN_UPDATES = 'http://127.0.0.1:8123'
 $before = (Get-Item $app).CreationTimeUtc, (Get-Item "$(Split-Path $app)\unins000.dat").LastWriteTimeUtc
 $old = Start-Process $app -PassThru; Start-Sleep 14; Front $old; Shot 'update-1-found'
