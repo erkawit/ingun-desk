@@ -42,7 +42,15 @@ xdotool mousemove 795 631 click 1; sleep 6
 for w in $(xdotool search --onlyvisible --name 'IngUn Desk'); do xdotool windowminimize "$w"; done
 # It draws the picture, then ends with 1 all the same.
 display -window root -resize '1280x800!' design/sample-desktop.jpg || true; sleep 8
-shot 9-computer-light
+# The picture of the computer, not just its frame, has to be there.
+for i in $(seq 8); do
+  shot 9-computer-light
+  SEEN=$(convert shots/9-computer-light.png -crop 1080x600+0+1000 -colorspace gray -format '%[fx:int(mean*255)]' info:)
+  [ "$SEEN" -lt 60 ] || break
+  sleep 3
+done
+import -window root shots/9-host.png
+if [ "$SEEN" -lt 60 ]; then adb logcat -d > shots/full-log.txt; echo "::error::No picture of the computer on the phone"; exit 1; fi
 # A tap on the phone moves the mouse of the computer.
 eval "$(xdotool getmouselocation --shell)"; WAS="$X $Y"
 adb shell input tap 400 1150; sleep 2
