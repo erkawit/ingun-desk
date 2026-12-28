@@ -30,15 +30,15 @@ export DISPLAY=:7 XDG_RUNTIME_DIR=$(mktemp -d) LIBGL_ALWAYS_SOFTWARE=1 INGUN_UPD
 Xvfb :7 -screen 0 1280x800x24 -nolisten tcp & sleep 2
 openbox & pulseaudio --start --exit-idle-time=-1 -n -L "module-null-sink sink_name=out" -L module-native-protocol-unix || true
 # Android asks, somebody at the phone agrees; then a tap from afar on the
-# button for the home screen, which only works if the phone is controlled.
-ingun-desk --reach=127.0.0.1:47999 --password="$PW" --report="$PWD/shots/reach.json" --taps=0.5:0.985 > shots/log-linux.txt 2>&1 & C=$!
+# button for the settings, which only works if the phone is controlled.
+ingun-desk --reach=127.0.0.1:47999 --password="$PW" --report="$PWD/shots/reach.json" --taps=0.942:0.086 > shots/log-linux.txt 2>&1 & C=$!
 sleep 8; shot 3-android-asks 0
 tap 'Start now'
 sleep 7; import -window root shots/4-controlled-from-linux.png; shot 5-phone 0
 wait $C || { cat shots/reach.json; adb logcat -d > shots/full-log.txt; echo "::error::The phone was not reached"; exit 1; }
 cat shots/reach.json
 grep -q '"control":true' shots/reach.json
-! adb shell dumpsys activity activities | grep -m1 topResumedActivity | grep $P || { echo "::error::The tap did not arrive"; exit 1; }
+tap --see 'ให้เครื่องอื่นเชื่อมต่อมาได้'; shot 5-tapped 0
 adb logcat -d | grep -E "flutter|IngUnDesk|AndroidRuntime" > shots/log.txt || true
 ! grep -E "FATAL EXCEPTION|Unhandled Exception" shots/log.txt
 
