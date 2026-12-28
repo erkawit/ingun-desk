@@ -51,12 +51,22 @@ Future<void> runCheck(String report) async {
     throw StateError('It was let in');
   });
   await until(() => app.oncePassword.isNotEmpty, 'password');
+  final used = app.oncePassword;
   await step('connects', () async {
-    await app.connect('127.0.0.1:${app.lanPortOpen}', password: app.oncePassword);
+    await app.connect('127.0.0.1:${app.lanPortOpen}', password: used);
     final c = app.clients.first;
     await until(() => c.phase == Phase.live || c.over, 'live');
     if (c.over) throw StateError('${c.why}');
     return 'screens: ${[for (final s in c.screens) '${s.width}x${s.height}']}, control: ${c.perms.control}';
+  });
+  await step('takes the one-time password once', () async {
+    await until(() => app.oncePassword != used, 'a new password', 10);
+    try {
+      await app.connect('127.0.0.1:${app.lanPortOpen}', password: used);
+    } on LinkError catch (e) {
+      return e.why;
+    }
+    throw StateError('It opened again');
   });
   final c = app.clients.firstOrNull, h = app.hosts.firstOrNull;
   if (c != null && h != null) {
@@ -105,12 +115,7 @@ Future<void> runCheck(String report) async {
       await until(() => h.chat.any((l) => l.text == 'สวัสดี' && !l.mine), 'message', 5);
       return null;
     });
-    await step('changes the one-time password', () async {
-      final used = app.oncePassword;
-      await c.end('stopped');
-      await until(() => app.oncePassword != used, 'a new password', 10);
-      return null;
-    });
+    await c.end('stopped');
   }
   await step('meets over the internet', () async {
     await until(() => app.meet.online, 'meeting server', 20);
