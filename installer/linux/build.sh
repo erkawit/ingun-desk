@@ -40,7 +40,7 @@ Maintainer: IngUn <ingun@users.noreply.github.com>
 Installed-Size: $(du -sk "$R" | cut -f1)
 Section: net
 Priority: optional
-Depends: libgtk-3-0t64 | libgtk-3-0, libasound2t64 | libasound2, libpulse0, libayatana-appindicator3-1, libxtst6, libxi6, libgbm1, libdrm2, libegl1, libgl1
+Depends: libgtk-3-0t64 | libgtk-3-0, libasound2t64 | libasound2, libpulse0, libayatana-appindicator3-1, libxtst6, libxi6, libgbm1, libdrm2, libegl1, libgl1, libgles2
 Recommends: pipewire-pulse | pulseaudio, xdg-utils
 Homepage: https://ingun-desk.vercel.app
 Description: Remote desktop between Windows, macOS, Linux and Android
