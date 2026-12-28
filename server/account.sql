@@ -25,7 +25,7 @@ create table if not exists ingun.desks (
   since timestamptz not null default now()
 );
 
--- How many new numbers one address took in an hour.
+-- How many new numbers, or accounts, one address took in an hour.
 create table if not exists ingun.claims (
   who text not null,
   hour timestamptz not null,
@@ -116,6 +116,20 @@ begin
   delete from auth.users where id = auth.uid();
 end $$;
 
-revoke all on function public.sync(text, jsonb), public.desk_claim(text, bigint), public.delete_account() from public, anon, authenticated;
+-- Whether the address p_who may create one more account now; for the function
+-- in server/functions/signup alone.
+create or replace function public.may_sign_up(p_who text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare
+  taken int;
+begin
+  delete from ingun.claims where hour < now() - interval '1 day';
+  insert into ingun.claims as c (who, hour) values ('signup:' || md5(coalesce(p_who, '')), date_trunc('hour', now()))
+    on conflict (who, hour) do update set n = c.n + 1 returning n into taken;
+  return taken <= 20;
+end $$;
+
+revoke all on function public.sync(text, jsonb), public.desk_claim(text, bigint), public.delete_account(), public.may_sign_up(text) from public, anon, authenticated;
 grant execute on function public.sync(text, jsonb), public.delete_account() to authenticated;
 grant execute on function public.desk_claim(text, bigint) to anon, authenticated;
+grant execute on function public.may_sign_up(text) to service_role;

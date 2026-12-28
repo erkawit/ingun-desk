@@ -61,7 +61,14 @@ class Account {
   }
 
   static Future<Account> signIn(AccountServer at, String email, String password) => _enter(at, 'auth/v1/token?grant_type=password', {'email': email, 'password': password});
-  static Future<Account> signUp(AccountServer at, String email, String password) => _enter(at, 'auth/v1/signup', {'email': email, 'password': password});
+  /// A server that sends letters has the address confirmed; the other one
+  /// creates the account at once, see server/functions/signup.
+  static Future<Account> signUp(AccountServer at, String email, String password) async {
+    final who = {'email': email, 'password': password};
+    if (at.mail) return _enter(at, 'auth/v1/signup', who);
+    await _post(at, 'functions/v1/signup', who);
+    return signIn(at, email, password);
+  }
 
   /// Sends a letter with a code, for [useCode].
   static Future<void> forgot(AccountServer at, String email) => _post(at, 'auth/v1/recover', {'email': email});
@@ -135,7 +142,7 @@ class Account {
   static String _why(int status, String text) {
     var code = '';
     try {
-      if (jsonDecode(text) case final Map<String, dynamic> j) code = '${j['error_code'] ?? j['code'] ?? ''}';
+      if (jsonDecode(text) case final Map<dynamic, dynamic> j) code = '${j['error_code'] ?? j['code'] ?? ''}';
     } on FormatException {
       // Not from Supabase itself.
     }

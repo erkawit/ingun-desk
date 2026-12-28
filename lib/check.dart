@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
+import 'core/account.dart';
 import 'core/files.dart';
 import 'core/link.dart';
 import 'core/machine.dart';
@@ -71,9 +72,10 @@ Future<void> runCheck(String report) async {
     });
     await step('moves the mouse', () async {
       if (!c.perms.control) throw StateError('Not allowed here');
-      c.move(0.25, 0.75);
+      // Not over the picture, which would send the mouse on in circles.
+      c.move(0.05, 0.6);
       c.click(2);
-      await until(() => ((h.input?.at.$1 ?? 0) - 0.25).abs() < 0.01, 'mouse', 5);
+      await until(() => ((h.input?.at.$1 ?? 0) - 0.05).abs() < 0.01, 'mouse', 5);
       return '${h.input!.at}';
     });
     final dir = await Directory.systemTemp.createTemp('ingun-check');
@@ -125,6 +127,30 @@ Future<void> runCheck(String report) async {
       other.dispose();
     }
   });
+  // Only where the builds ask for it: it uses the real server.
+  if (Platform.environment['INGUN_CHECK_ACCOUNT'] == '1') {
+    await step('has its number from the register', () async {
+      await until(() => app.registered, 'the register');
+      return true;
+    });
+    await step('creates, uses and deletes an account', () async {
+      final at = app.config.account!, email = 'check-${randomToken(9).toLowerCase()}@example.com', pw = randomToken();
+      await app.enter((at) => Account.signUp(at, email, pw));
+      try {
+        final x = app.peerFor('9999999999');
+        app.editPeer(x, () => x.alias = 'Check');
+        if (!await app.sync()) throw StateError('no sync');
+        final there = await (await Account.signIn(at, email, pw)).sync(at, 'desk', const []);
+        if (!there.any((i) => i.kind == 'device' && i.key == x.id && i.value['alias'] == 'Check')) throw StateError('nothing arrived');
+      } finally {
+        await app.deleteAccount(pw);
+      }
+      await Account.signIn(at, email, pw).then<void>((_) => throw StateError('still there'), onError: (Object e) {
+        if (e is! LinkError || e.why != 'a.wrong') throw StateError('$e');
+      });
+      return true;
+    });
+  }
   out['memory'] = '${ProcessInfo.currentRss >> 20} MB';
   out['done'] = true;
   await File(report).writeAsString(const JsonEncoder.withIndent(' ').convert(out));

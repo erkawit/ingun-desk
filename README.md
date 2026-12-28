@@ -33,7 +33,7 @@ People who share one computer share its ID.
 
 One account for every IngUn app. Each app keeps its things in the same table under a name of its own (`sync('desk', …)`), so another app needs no change to the database. Passwords of devices never leave the device.
 
-To set up another server: create a Supabase project, run `server/account.sql`, turn off Authentication > Sign In / Providers > Email > Confirm email (or set up custom SMTP and keep it on), and set the variables below.
+To set up another server: create a Supabase project, run `server/account.sql`, deploy `server/functions/signup` as an Edge Function without `verify_jwt`, and set the variables below. That function creates accounts without a letter to confirm the address, because Supabase's built-in mail reaches only the project's own team. Once the project has custom SMTP, set `ACCOUNT_MAIL` and delete the function: the app then uses Supabase's own sign-up, which confirms addresses.
 
 ## Build
 

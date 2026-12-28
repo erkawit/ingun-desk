@@ -153,6 +153,7 @@ class AppState extends ChangeNotifier {
 
   /// The number that the register confirmed.
   String? _claimed;
+  bool get registered => _claimed == id;
   var _machines = const <Machine>[];
 
   /// Finds this device's number: the kept one while the settings are on the
@@ -578,7 +579,8 @@ class AppState extends ChangeNotifier {
         ],
         for (final MapEntry(:key, :value) in removed.entries)
           for (final kind in const ['device', 'visit']) Item(kind, key, const {}, value, gone: true),
-      ];
+        // More than the account takes at once would mean that it takes none.
+      ].take(1000).toList();
 
   void takeItems(List<Item> l) {
     final own = {for (final x in mine) x.id: x};
