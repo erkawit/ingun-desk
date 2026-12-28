@@ -33,7 +33,7 @@ openbox & pulseaudio --start --exit-idle-time=-1 -n -L "module-null-sink sink_na
 # button for the home screen, which only works if the phone is controlled.
 ingun-desk --reach=127.0.0.1:47999 --password="$PW" --report="$PWD/shots/reach.json" --taps=0.5:0.985 > shots/log-linux.txt 2>&1 & C=$!
 sleep 8; shot 3-android-asks 0
-tap 'Start'
+tap 'Start now'
 sleep 7; import -window root shots/4-controlled-from-linux.png; shot 5-phone 0
 wait $C || { cat shots/reach.json; adb logcat -d > shots/full-log.txt; echo "::error::The phone was not reached"; exit 1; }
 cat shots/reach.json
