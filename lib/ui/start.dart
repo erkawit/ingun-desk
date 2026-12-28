@@ -34,6 +34,7 @@ class StartPage extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Panel(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4), child: HostRow(h)),
                     ),
+                _SystemPermissions(),
                 LayoutBuilder(builder: (context, box) {
                   final a = _ThisDevice(), b = _Control();
                   if (box.maxWidth < 640) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [b, const SizedBox(height: 12), a]);
@@ -41,7 +42,6 @@ class StartPage extends StatelessWidget {
                     child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)]),
                   );
                 }),
-                _SystemPermissions(),
                 const SizedBox(height: 22),
                 _Devices(),
               ]),
@@ -264,7 +264,7 @@ class _SystemPermissionsState extends State<_SystemPermissions> with WidgetsBind
     if (!app.open || (_screen && _control)) return const SizedBox();
     final cs = Theme.of(context).colorScheme;
     Widget one(IconData i, String title, String hint, VoidCallback f) => Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(bottom: 12),
           child: Panel(
             padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
             child: Row(children: [
