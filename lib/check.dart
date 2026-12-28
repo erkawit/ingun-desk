@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 import 'core/files.dart';
 import 'core/link.dart';
+import 'core/machine.dart';
 import 'core/meet.dart';
 import 'core/pake.dart';
 import 'core/session.dart';
@@ -33,6 +34,12 @@ Future<void> runCheck(String report) async {
     }
   }
 
+  await step('knows this machine', () async {
+    // What gives a new installation the same number again.
+    final a = await findMachine(), b = await findMachine();
+    if (a.isEmpty || a.first.id != b.first.id) throw StateError('nothing found');
+    return '${a.length} found';
+  });
   await until(() => app.oncePassword.isNotEmpty && app.lanPortOpen > 0, 'start');
   await step('refuses a wrong password', () async {
     try {

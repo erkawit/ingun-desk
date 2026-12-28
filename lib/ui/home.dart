@@ -7,6 +7,7 @@ import '../core/host.dart';
 import '../core/session.dart';
 import '../i18n.dart';
 import '../state.dart';
+import 'account.dart';
 import 'knock.dart';
 import 'settings.dart';
 import 'start.dart';
@@ -22,13 +23,23 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final _drawer = GlobalKey<ScaffoldState>();
   late final StreamSubscription<String> _notices;
+
+  /// What another device changed shows when the person comes back here.
+  DateTime _synced = DateTime.now();
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s != AppLifecycleState.resumed || DateTime.now().difference(_synced).inSeconds < 60) return;
+    _synced = DateTime.now();
+    unawaited(app.sync());
+  }
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _notices = app.notices.stream.listen((t) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -39,6 +50,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _notices.cancel();
     super.dispose();
   }
@@ -120,6 +132,17 @@ class Sidebar extends StatelessWidget {
                   if (h.phase != Phase.waiting) HostRow(h),
               ]),
             ),
+            if (app.config.account != null || app.account != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: SideRow(
+                    icon: app.account == null ? Icons.account_circle_outlined : Icons.account_circle,
+                    label: app.account?.email ?? tr('a.enter'),
+                    onTap: () {
+                      onPick?.call();
+                      unawaited(showAccount(context));
+                    }),
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 10),
               child: SideRow(

@@ -80,6 +80,7 @@ class Calls(private val app: App) : MethodChannel.MethodCallHandler {
             "askStorage" ->
                 if (Build.VERSION.SDK_INT >= 30) open(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${app.packageName}")))
                 else MainActivity.front?.requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE), 2)
+            "machine" -> return r.success(Settings.Secure.getString(app.contentResolver, Settings.Secure.ANDROID_ID))
             "deviceName" -> return r.success(
                 Settings.Global.getString(app.contentResolver, "device_name") ?: "${Build.MANUFACTURER} ${Build.MODEL}")
             "openApk" -> {

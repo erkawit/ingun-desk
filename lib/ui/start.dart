@@ -10,8 +10,10 @@ import '../core/lan.dart';
 import '../core/link.dart';
 import '../core/meet.dart';
 import '../core/session.dart';
+import '../desktop.dart';
 import '../i18n.dart';
 import '../state.dart';
+import 'account.dart';
 import 'home.dart';
 import 'theme.dart';
 
@@ -118,9 +120,15 @@ class _ThisDeviceState extends State<_ThisDevice> {
           IconButton(tooltip: tr(_seen ? 'hide' : 'show'), iconSize: 19, onPressed: () => setState(() => _seen = !_seen), icon: Icon(_seen ? Icons.visibility_off_outlined : Icons.visibility_outlined)),
           IconButton(tooltip: tr('newPassword'), iconSize: 19, onPressed: () => unawaited(app.freshPassword()), icon: const Icon(Icons.refresh)),
         ]),
-        const SizedBox(height: 12),
-        Text(tr('thisHint'), style: small),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+        Text(tr('ownPassword'), style: small),
+        Row(children: [
+          if (app.alwaysKey != null) const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.check_circle, size: 19, color: Color(0xFF2FA36B))),
+          Expanded(child: Text(tr(app.alwaysKey == null ? 'ownPasswordOff' : 'ownPasswordOn'), style: const TextStyle(fontSize: 14))),
+          const SizedBox(width: 8),
+          FilledButton.tonal(onPressed: () => unawaited(choosePassword(context)), child: Text(tr(app.alwaysKey == null ? 's.set' : 's.changePw'))),
+        ]),
+        const SizedBox(height: 14),
         OutlinedButton.icon(
           onPressed: () => _copy('IngUn Desk\nID: ${spaced(app.id)}\n${tr('password')}: ${app.oncePassword}'),
           icon: const Icon(Icons.ios_share, size: 18),
@@ -137,16 +145,18 @@ class _Control extends StatefulWidget {
 }
 
 class _ControlState extends State<_Control> {
-  final _text = TextEditingController();
+  final _text = TextEditingController(), _pw = TextEditingController();
   @override
   void dispose() {
     _text.dispose();
+    _pw.dispose();
     super.dispose();
   }
 
   void _go({bool files = false}) {
     if (readTarget(_text.text) == null) return app.say('badTarget');
-    unawaited(startConnection(context, _text.text, files: files));
+    unawaited(startConnection(context, _text.text, files: files, password: _pw.text.trim()));
+    _pw.clear();
   }
 
   @override
@@ -166,6 +176,8 @@ class _ControlState extends State<_Control> {
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
           decoration: InputDecoration(hintText: tr('target'), contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14)),
         ),
+        const SizedBox(height: 10),
+        SecretField(controller: _pw, label: tr('passwordOr'), onSubmitted: (_) => _go()),
         const SizedBox(height: 14),
         FilledButton.icon(
           onPressed: _go,
@@ -190,7 +202,7 @@ class _Spaces extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue now) {
     final digits = now.text.replaceAll(' ', '');
-    if (!RegExp(r'^\d{1,9}$').hasMatch(digits) || now.selection.end != now.text.length) return now;
+    if (!RegExp(r'^\d{1,10}$').hasMatch(digits) || now.selection.end != now.text.length) return now;
     final t = spaced(digits);
     return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
   }
@@ -344,9 +356,10 @@ class _DevicesState extends State<_Devices> {
           child: Row(children: [Expanded(child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))), ?action]),
         );
     Widget empty(String t) => Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(t, style: TextStyle(fontSize: 13.5, color: cs.onSurfaceVariant)));
-    final fav = app.peers.where((x) => x.favorite).toList(), recent = app.peers.where((x) => !x.favorite).take(24).toList();
+    final fav = app.peers.where((x) => x.favorite).toList(), recent = app.peers.where((x) => !x.favorite).where((x) => !app.mine.any((m) => m.id == x.id)).take(24).toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (fav.isNotEmpty) ...[title(tr('favorites')), _grid([for (final x in fav) _peer(x)])],
+      if (app.mine.isNotEmpty) ...[title(tr('a.mine')), _grid([for (final x in app.mine) _peer(app.peerFor(x.id), listed: app.peers.any((p) => p.id == x.id))])],
       title(
         tr('nearby'),
         _looking
@@ -371,7 +384,8 @@ class _DevicesState extends State<_Devices> {
         return Padding(padding: const EdgeInsets.only(bottom: 14), child: Wrap(spacing: 10, runSpacing: 10, children: [for (final x in l) SizedBox(width: w, child: x)]));
       });
 
-  Widget _peer(Peer x) => _Tile(
+  /// [listed]: among those connected to, so that it can leave the list.
+  Widget _peer(Peer x, {bool listed = true}) => _Tile(
         icon: systemIcon(x.os),
         title: x.label,
         line: x.address ?? spaced(x.id),
@@ -379,16 +393,16 @@ class _DevicesState extends State<_Devices> {
         onTap: () => unawaited(startConnection(context, x.address ?? x.id, name: x.label)),
         menu: [
           (Icons.folder_copy_outlined, 'filesOnly', () => unawaited(startConnection(context, x.address ?? x.id, name: x.label, files: true))),
-          (x.favorite ? Icons.star : Icons.star_outline, x.favorite ? 'unfavorite' : 'favorite', () => app.change(() => x.favorite = !x.favorite)),
+          (x.favorite ? Icons.star : Icons.star_outline, x.favorite ? 'unfavorite' : 'favorite', () => app.editPeer(x, () => x.favorite = !x.favorite)),
           (Icons.edit_outlined, 'rename', () => unawaited(_rename(x))),
           if (x.key != null) (Icons.key_off_outlined, 'forgetPassword', () => app.change(() => x.key = null)),
-          (Icons.delete_outline, 'remove', () => app.forget(x)),
+          if (listed) (Icons.delete_outline, 'remove', () => app.forget(x)),
         ],
       );
 
   Future<void> _rename(Peer x) async {
     final t = await askText(context, title: tr('rename'), hint: tr('renameHint'), value: x.alias.isEmpty ? x.name : x.alias);
-    if (t != null) app.change(() => x.alias = t == x.name ? '' : t);
+    if (t != null) app.editPeer(x, () => x.alias = t == x.name ? '' : t);
   }
 }
 
@@ -438,14 +452,70 @@ class _Tile extends StatelessWidget {
   }
 }
 
-Future<String?> askText(BuildContext context, {required String title, String? hint, String value = '', bool secret = false, bool Function(String)? valid}) {
+/// The person makes up the password that always opens this device.
+Future<void> choosePassword(BuildContext context) => showDialog<void>(context: context, builder: (_) => const _Password());
+
+class _Password extends StatefulWidget {
+  const _Password();
+  @override
+  State<_Password> createState() => _PasswordState();
+}
+
+class _PasswordState extends State<_Password> {
+  final _pw = TextEditingController();
+  bool _auto = true, _busy = false;
+
+  @override
+  void dispose() {
+    _pw.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final t = _pw.text.trim();
+    if (t.length < 8 || _busy) return;
+    setState(() => _busy = true);
+    await app.setAlways(t);
+    if (isDesktop && _auto && !Desktop.autostart) Desktop.setAutostart(true);
+    if (mounted) Navigator.pop(context);
+    app.say('ownPasswordOn');
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(tr('s.always'), style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
+        content: SizedBox(
+          width: 380,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SecretField(controller: _pw, label: tr('password'), fresh: true, autofocus: true, onChanged: (_) => setState(() {}), onSubmitted: (_) => unawaited(_save())),
+            Padding(padding: const EdgeInsets.only(top: 8, bottom: 6), child: Text(tr('s.alwaysRule'), style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant))),
+            if (isDesktop && !Desktop.autostart)
+              CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, dense: true, title: Text(tr('alsoStart'), style: const TextStyle(fontSize: 14)), value: _auto, onChanged: (v) => setState(() => _auto = v!)),
+          ]),
+        ),
+        actions: [
+          if (app.alwaysKey != null)
+            TextButton(
+              onPressed: () {
+                unawaited(app.setAlways(null));
+                Navigator.pop(context);
+              },
+              child: Text(tr('turnOff')),
+            ),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('cancel'))),
+          FilledButton(onPressed: _pw.text.trim().length >= 8 && !_busy ? _save : null, child: Text(tr('save'))),
+        ],
+      );
+}
+
+Future<String?> askText(BuildContext context, {required String title, String? hint, String value = ''}) {
   final c = TextEditingController(text: value);
   return showDialog<String>(
     context: context,
     builder: (context) => StatefulBuilder(builder: (context, set) {
-      final ok = valid?.call(c.text) ?? c.text.trim().isNotEmpty;
+      final ok = c.text.trim().isNotEmpty;
       void done() {
-        if (ok) Navigator.pop(context, secret ? c.text : c.text.trim());
+        if (ok) Navigator.pop(context, c.text.trim());
       }
 
       return AlertDialog(
@@ -453,7 +523,7 @@ Future<String?> askText(BuildContext context, {required String title, String? hi
         content: SizedBox(
           width: 360,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            TextField(controller: c, autofocus: true, obscureText: secret, onChanged: (_) => set(() {}), onSubmitted: (_) => done()),
+            TextField(controller: c, autofocus: true, onChanged: (_) => set(() {}), onSubmitted: (_) => done()),
             if (hint != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(hint, style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant))),
           ]),
         ),
@@ -468,21 +538,24 @@ Future<String?> askText(BuildContext context, {required String title, String? hi
 
 // ---- Making a connection
 
-/// Asks for the password, or has the person there asked, and connects.
-Future<void> startConnection(BuildContext context, String target, {String? name, bool files = false}) async {
+/// Connects with [password]. An empty one takes the saved password, or has the
+/// person there asked; null lets the person here choose.
+Future<void> startConnection(BuildContext context, String target, {String? name, bool files = false, String? password}) async {
   final t = readTarget(target);
   if (t == null) return app.say('badTarget');
-  final known = t.id == null ? null : app.peerFor(t.id!);
+  final known = t.id == null ? app.peers.where((x) => x.address == target.trim()).firstOrNull : app.peerFor(t.id!);
+  final saved = known?.key != null;
   await showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _Dial(target, name ?? (known?.name.isNotEmpty == true ? known!.label : target.trim()), files, saved: known?.key != null),
+    builder: (_) => _Dial(target, name ?? (known?.name.isNotEmpty == true ? known!.label : target.trim()), files, password: password == null || password.isEmpty && saved ? null : password, saved: saved),
   );
 }
 
 class _Dial extends StatefulWidget {
-  const _Dial(this.target, this.name, this.files, {required this.saved});
+  const _Dial(this.target, this.name, this.files, {required this.password, required this.saved});
   final String target, name;
+  final String? password;
   final bool files, saved;
   @override
   State<_Dial> createState() => _DialState();
@@ -496,7 +569,8 @@ class _DialState extends State<_Dial> {
   @override
   void initState() {
     super.initState();
-    if (widget.saved) unawaited(_go(null));
+    _pw.text = widget.password ?? '';
+    if (widget.password != null || widget.saved) unawaited(_go(widget.password));
   }
 
   @override
@@ -544,7 +618,7 @@ class _DialState extends State<_Dial> {
             ? const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: LinearProgressIndicator())
             : SingleChildScrollView(
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  TextField(controller: _pw, autofocus: true, obscureText: true, autocorrect: false, enableSuggestions: false, onSubmitted: (_) => enter(), decoration: InputDecoration(hintText: tr('password'))),
+                  SecretField(controller: _pw, label: tr('password'), autofocus: true, onSubmitted: (_) => enter()),
                   if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: TextStyle(color: cs.error))),
                   const SizedBox(height: 10),
                   Text(tr('passwordHint'), style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),

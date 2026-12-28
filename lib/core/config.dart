@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 
+import 'account.dart';
 import 'meet.dart';
 
 /// Product site. It also tells the app where the meeting server is, so that
@@ -14,12 +15,15 @@ const repository = 'https://github.com/erkawit/ingun-desk';
 /// How devices reach each other. Nothing here is trusted: what passes through
 /// these servers is sealed between the two devices.
 class Config {
-  const Config(this.meet, this.ice);
+  const Config(this.meet, this.ice, [this.account]);
   final MeetServer meet;
 
   /// STUN tells a device its own address; TURN passes pictures on where two
   /// networks do not allow a direct way.
   final List<Map<String, dynamic>> ice;
+
+  /// Accounts and the register of numbers; null = not offered.
+  final AccountServer? account;
 
   static const standard = Config(
     MeetServer('https://daflasetwiuabuqmjprn.supabase.co', 'sb_publishable_52kgVYKLmhk_bJwV7hZspQ_DzjDO6mC'),
@@ -28,14 +32,14 @@ class Config {
     ],
   );
 
-  Map<String, Object?> toJson() => {'url': meet.url, 'key': meet.key, 'ice': ice};
+  Map<String, Object?> toJson() => {'url': meet.url, 'key': meet.key, 'ice': ice, 'account': ?account?.toJson()};
 
   /// Null unless [j] is complete.
   static Config? of(Object? j) {
     if (j is! Map) return null;
     final url = j['url'], key = j['key'], ice = j['ice'];
     if (url is! String || key is! String || ice is! List || Uri.tryParse(url)?.host.isEmpty != false) return null;
-    return Config(MeetServer(url, key), [for (final i in ice.whereType<Map<dynamic, dynamic>>()) i.cast<String, dynamic>()]);
+    return Config(MeetServer(url, key), [for (final i in ice.whereType<Map<dynamic, dynamic>>()) i.cast<String, dynamic>()], AccountServer.of(j['account']) ?? standard.account);
   }
 
   /// What the website says now; null without an answer.

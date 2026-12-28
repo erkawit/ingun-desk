@@ -9,11 +9,13 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'core/account.dart';
 import 'core/client.dart';
 import 'core/config.dart';
 import 'core/host.dart';
 import 'core/lan.dart';
 import 'core/link.dart';
+import 'core/machine.dart';
 import 'core/meet.dart';
 import 'core/native.dart';
 import 'core/pake.dart';
@@ -26,11 +28,14 @@ String get systemName => Platform.operatingSystem;
 
 /// A device that was connected to before.
 class Peer {
-  Peer(this.id, {this.name = '', this.alias = '', this.os = '', this.favorite = false, this.last = 0, this.key, this.address});
+  Peer(this.id, {this.name = '', this.alias = '', this.os = '', this.favorite = false, this.last = 0, this.changed = 0, this.key, this.address});
   final String id;
   String name, alias, os;
   bool favorite;
-  int last;
+
+  /// When it was last connected to, and when the person changed what they
+  /// call it or whether it is a favorite.
+  int last, changed;
 
   /// The saved password, in the form that only opens this one device.
   String? key;
@@ -39,20 +44,20 @@ class Peer {
   String? address;
   String get label => alias.isNotEmpty ? alias : (name.isNotEmpty ? name : (address ?? spaced(id)));
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'alias': alias, 'os': os, 'favorite': favorite, 'last': last, 'key': ?key, 'address': ?address};
+  Map<String, Object?> toJson() => {'id': id, 'name': name, 'alias': alias, 'os': os, 'favorite': favorite, 'last': last, 'changed': changed, 'key': ?key, 'address': ?address};
   static Peer? of(Object? j) => j is Map && j['id'] is String
       ? Peer(j['id'] as String,
-          name: '${j['name'] ?? ''}', alias: '${j['alias'] ?? ''}', os: '${j['os'] ?? ''}', favorite: j['favorite'] == true, last: j['last'] as int? ?? 0, key: j['key'] as String?, address: j['address'] as String?)
+          name: '${j['name'] ?? ''}', alias: '${j['alias'] ?? ''}', os: '${j['os'] ?? ''}', favorite: j['favorite'] == true, last: j['last'] as int? ?? 0, changed: j['changed'] as int? ?? 0, key: j['key'] as String?, address: j['address'] as String?)
       : null;
 }
 
-/// "123456789" as "123 456 789".
-String spaced(String id) => id.replaceAllMapped(RegExp(r'.{3}(?=.)'), (m) => '${m[0]} ');
+/// "2256574536" as "225 657 4536".
+String spaced(String id) => id.length <= 3 ? id : [id.substring(0, 3), if (id.length <= 6) id.substring(3) else ...[id.substring(3, 6), id.substring(6)]].join(' ');
 
 /// What was typed: an ID, or a network address with or without a port.
 ({String? id, String? host, int port})? readTarget(String s) {
   final t = s.replaceAll(RegExp(r'[\s\-]'), '');
-  if (RegExp(r'^\d{9}$').hasMatch(t)) return (id: t, host: null, port: 0);
+  if (RegExp(r'^[1-9]\d{9}$').hasMatch(t)) return (id: t, host: null, port: 0);
   final m = RegExp(r'^([A-Za-z0-9.\-]+)(?::(\d{1,5}))?$').firstMatch(s.trim());
   if (m == null || !m[1]!.contains(RegExp(r'[.A-Za-z]'))) return null;
   final port = int.parse(m[2] ?? '$lanPort');
@@ -121,8 +126,8 @@ class AppState extends ChangeNotifier {
         // Nothing to keep.
       }
     }
-    final fresh = j['id'] is! String;
-    id = fresh ? '${100000000 + Random.secure().nextInt(900000000)}' : j['id'] as String;
+    alwaysKey = j['alwaysKey'] as String?;
+    final fresh = await _number(j);
     name = '${j['name'] ?? await _deviceName()}';
     language = j['language'] as String?;
     theme = ThemeMode.values.asNameMap()[j['theme']] ?? ThemeMode.system;
@@ -131,14 +136,68 @@ class AppState extends ChangeNotifier {
     open = j['open'] != false;
     askOpen = j['askOpen'] != false;
     allowed = Perms.of(j['allowed']);
-    alwaysKey = j['alwaysKey'] as String?;
     quality = Quality.values.asNameMap()[j['quality']] ?? Quality.auto;
     swapCommand = j['swapCommand'] != false;
     stay = j['stay'] != false;
     if (j['server'] case {'url': final String u, 'key': final String k}) ownServer = MeetServer(u, k);
     config = Config.of(j['config']) ?? Config.standard;
     peers.addAll([for (final x in j['peers'] as List? ?? const []) ?Peer.of(x)]);
+    account = Account.of(j['account'])?..onKey = saveSoon;
+    mine.addAll([for (final x in j['mine'] as List? ?? const []) ?Peer.of(x)]);
+    if (j['removed'] case final Map<String, dynamic> m) removed.addAll(m.cast<String, int>());
     if (fresh) await save();
+  }
+
+  /// The machine whose number [id] is, as [Machine.mark].
+  String? _mark;
+
+  /// The number that the register confirmed.
+  String? _claimed;
+  var _machines = const <Machine>[];
+
+  /// Finds this device's number: the kept one while the settings are on the
+  /// machine they were made on, else the machine's own.
+  Future<bool> _number(Map<String, dynamic> j) async {
+    // A folder of its own is a device of its own.
+    final own = Platform.environment.containsKey('INGUN_DESK_DATA') && !Platform.environment.containsKey('INGUN_DESK_MACHINE');
+    _machines = own ? const [] : await findMachine();
+    final old = j['id'];
+    _mark = j['mark'] as String?;
+    if (old is String && RegExp(r'^[1-9]\d{9}$').hasMatch(old) && (_machines.isEmpty || _machines.any((m) => m.mark == _mark))) {
+      id = old;
+      _claimed = j['claimed'] as String?;
+      return false;
+    }
+    final m = _machines.firstOrNull;
+    id = m?.id ?? '${1000000000 + (Random.secure().nextDouble() * 9000000000).floor()}';
+    _mark = m?.mark;
+    // It was made for another number.
+    alwaysKey = null;
+    return true;
+  }
+
+  /// Asks the register whether another machine has this number already.
+  Future<void> _claim() async {
+    final at = config.account, m = _machines.where((m) => m.mark == _mark).firstOrNull;
+    if (at == null || m == null || _claimed == id) return;
+    try {
+      final now = await Account.claim(at, proof: m.proof, wanted: id);
+      if (!RegExp(r'^[1-9]\d{9}$').hasMatch(now)) return;
+      _claimed = now;
+      if (now != id) {
+        id = now;
+        if (alwaysKey != null) say('newId');
+        alwaysKey = null;
+        await freshPassword();
+        await _desk?.close();
+        _desk = CloudDesk(meet, id, _caller, () => open);
+        keepAwake();
+        notifyListeners();
+      }
+      saveSoon();
+    } on LinkError catch (e) {
+      debugPrint('number: $e');
+    }
   }
 
   static Future<String> _deviceName() async {
@@ -165,6 +224,8 @@ class AppState extends ChangeNotifier {
       await t.writeAsString(
           const JsonEncoder.withIndent(' ').convert({
             'id': id,
+            'mark': ?_mark,
+            'claimed': ?_claimed,
             'name': name,
             'language': ?language,
             'theme': theme.name,
@@ -180,6 +241,9 @@ class AppState extends ChangeNotifier {
             if (ownServer case final s?) 'server': {'url': s.url, 'key': s.key},
             'config': config.toJson(),
             'peers': [for (final x in peers) x.toJson()],
+            'account': ?account?.toJson(),
+            'mine': [for (final x in mine) x.toJson()],
+            'removed': removed,
           }),
           flush: true);
       await t.rename(_file.path);
@@ -207,6 +271,7 @@ class AppState extends ChangeNotifier {
   Config config = Config.standard;
   late final Meet meet = Meet(ownServer ?? config.meet);
   LanDesk? _lan;
+  CloudDesk? _desk;
   final guard = Guard();
   bool get online => meet.online;
   int get lanPortOpen => _lan?.port ?? 0;
@@ -218,7 +283,7 @@ class AppState extends ChangeNotifier {
     await freshPassword();
     meet.addListener(notifyListeners);
     if (Platform.environment['INGUN_DESK_CLOUD'] != 'off') {
-      CloudDesk(meet, id, _caller, () => open);
+      _desk = CloudDesk(meet, id, _caller, () => open);
       meet.start();
       unawaited(_refreshConfig());
       Timer.periodic(const Duration(hours: 6), (_) => unawaited(_refreshConfig()));
@@ -236,10 +301,14 @@ class AppState extends ChangeNotifier {
 
   Future<void> _refreshConfig() async {
     final c = await Config.fetch();
-    if (c == null) return;
-    config = c;
-    saveSoon();
-    if (ownServer == null) await meet.move(c.meet);
+    if (c != null) {
+      config = c;
+      saveSoon();
+      notifyListeners();
+      if (ownServer == null) await meet.move(c.meet);
+    }
+    await _claim();
+    await sync();
   }
 
   Future<void> useServer(MeetServer? s) async {
@@ -350,7 +419,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Peer peerFor(String id) => peers.firstWhere((x) => x.id == id, orElse: () => Peer(id));
+  Peer peerFor(String id) => peers.followedBy(mine).firstWhere((x) => x.id == id, orElse: () => Peer(id));
 
   /// Finds the device and opens a line to it, by the shortest way.
   Future<Wire> _reach(String? id, String? host, int port) async {
@@ -406,8 +475,9 @@ class AppState extends ChangeNotifier {
         peers
           ..remove(x)
           ..insert(0, x);
-        if (peers.length > 200) peers.removeLast();
+        if (peers.length > 200) peers.remove(peers.lastWhere((x) => !x.favorite, orElse: () => peers.last));
         saveSoon();
+        syncSoon();
       }
       if (s.phase == Phase.ended) {
         clients.remove(s);
@@ -435,7 +505,155 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  void forget(Peer x) => change(() => peers.remove(x));
+  /// Another name, or whether it is a favorite.
+  void editPeer(Peer x, void Function() f) {
+    change(() {
+      f();
+      x.changed = _now;
+      if (!peers.contains(x)) peers.add(x);
+    });
+    syncSoon();
+  }
+
+  void forget(Peer x) {
+    change(() {
+      peers.remove(x);
+      removed[x.id] = _now;
+    });
+    syncSoon();
+  }
+
+  // ---- The IngUn account
+
+  Account? account;
+
+  /// The person's other devices.
+  final mine = <Peer>[];
+
+  /// What was taken off the list, and when, so that the account forgets too.
+  final removed = <String, int>{};
+  static int get _now => DateTime.now().millisecondsSinceEpoch;
+
+  Future<void> enter(Future<Account> Function(AccountServer) how) async {
+    final a = await how(config.account!);
+    a.onKey = saveSoon;
+    change(() => account = a);
+    await sync();
+  }
+
+  Timer? _syncTimer;
+  void syncSoon() {
+    if (account == null) return;
+    _syncTimer?.cancel();
+    _syncTimer = Timer(const Duration(seconds: 2), () => unawaited(sync()));
+  }
+
+  /// Brings this device and the account to the same state. False if the
+  /// account could not be reached.
+  Future<bool> sync() => _syncing ??= _sync().whenComplete(() => _syncing = null);
+  Future<bool>? _syncing;
+  Future<bool> _sync() async {
+    final a = account, at = config.account;
+    if (a == null || at == null) return a == null;
+    try {
+      takeItems(await a.sync(at, 'desk', items()));
+      saveSoon();
+      return true;
+    } on LinkError catch (e) {
+      debugPrint('sync: $e');
+      if (e.why == 'a.again' && account == a) {
+        change(() => account = null);
+        say('a.again');
+      }
+      return false;
+    }
+  }
+
+  /// What the account should know. Passwords stay on this device.
+  List<Item> items() => [
+        Item('mine', id, {'name': name, 'os': systemName}, _now),
+        for (final x in peers) ...[
+          if (x.changed > 0) Item('device', x.id, {'alias': x.alias, 'favorite': x.favorite}, x.changed),
+          if (x.last > 0) Item('visit', x.id, {'name': x.name, 'os': x.os}, x.last),
+        ],
+        for (final MapEntry(:key, :value) in removed.entries)
+          for (final kind in const ['device', 'visit']) Item(kind, key, const {}, value, gone: true),
+      ];
+
+  void takeItems(List<Item> l) {
+    final own = {for (final x in mine) x.id: x};
+    mine.clear();
+    for (final i in l) {
+      if (!RegExp(r'^[1-9]\d{9}$').hasMatch(i.key)) continue;
+      if (i.kind == 'mine') {
+        if (i.gone || i.key == id) continue;
+        mine.add((own[i.key] ?? Peer(i.key))
+          ..name = '${i.value['name'] ?? ''}'
+          ..os = '${i.value['os'] ?? ''}');
+        continue;
+      }
+      // Of a newer version of the app.
+      if (i.kind != 'device' && i.kind != 'visit') continue;
+      var x = peers.where((x) => x.id == i.key).firstOrNull;
+      if (i.gone) {
+        if (x != null && x.changed <= i.changed && x.last <= i.changed) peers.remove(x);
+        continue;
+      }
+      if ((removed[i.key] ?? 0) >= i.changed) continue;
+      if (x == null) peers.add(x = Peer(i.key));
+      if (i.kind == 'device' && i.changed > x.changed) {
+        x
+          ..alias = '${i.value['alias'] ?? ''}'
+          ..favorite = i.value['favorite'] == true
+          ..changed = i.changed;
+      } else if (i.kind == 'visit' && i.changed > x.last) {
+        x
+          ..name = '${i.value['name'] ?? ''}'
+          ..os = '${i.value['os'] ?? ''}'
+          ..last = i.changed;
+      }
+    }
+    peers.sort((a, b) => b.last.compareTo(a.last));
+    mine.sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+    // The account knows by now.
+    removed.removeWhere((_, at) => at < _now - 180 * 86400000);
+    notifyListeners();
+  }
+
+  /// [clear] takes the lists off this device; the account keeps them. False
+  /// if that would lose what the account does not have yet.
+  Future<bool> leaveAccount({required bool clear}) async {
+    final a = account, at = config.account;
+    if (a == null || at == null) return true;
+    try {
+      await _syncing;
+      await a.sync(at, 'desk', [...items().where((i) => i.kind != 'mine'), Item('mine', id, const {}, _now, gone: true)]);
+      await a.signOut(at);
+    } on LinkError catch (e) {
+      debugPrint('sign out: $e');
+      if (clear) return false;
+    }
+    _forgetAccount(clear: clear);
+    return true;
+  }
+
+  Future<void> deleteAccount(String password) async {
+    final at = config.account!;
+    // Whoever sits here has to know it.
+    final a = await Account.signIn(at, account!.email, password);
+    await a.delete(at);
+    _forgetAccount(clear: false);
+  }
+
+  void _forgetAccount({required bool clear}) {
+    _syncTimer?.cancel();
+    change(() {
+      account = null;
+      mine.clear();
+      removed.clear();
+      if (clear) peers.clear();
+    });
+  }
 
   /// Everything ends before the app closes.
   Future<void> shutDown() async {

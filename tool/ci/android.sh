@@ -44,15 +44,14 @@ adb logcat -d | grep -E "flutter|IngUnDesk|AndroidRuntime" > shots/log.txt || tr
 # inside the emulator). These pictures are also the ones on the website.
 adb forward --remove-all
 export INGUN_DESK_DATA=$(mktemp -d)
-echo '{"id":"483920175","name":"คอมที่ออฟฟิศ","language":"th"}' > "$INGUN_DESK_DATA/settings.json"
+echo '{"id":"2256574536","name":"คอมที่ออฟฟิศ","language":"th"}' > "$INGUN_DESK_DATA/settings.json"
 ingun-desk > shots/log-host.txt 2>&1 & H=$!
 sleep 8
 adb shell am force-stop $P
 adb shell settings put secure enabled_accessibility_services $P/$P.Hands
 adb shell cmd uimode night no
 adb shell am start -W -n $P/.MainActivity; shot 6-home-light 8
-tap 'ID หรือ IP'; adb shell input text 10.0.2.2; adb shell input keyevent 66; sleep 5; shot 7-password
-tap 'ขออนุญาตแทน'; sleep 5; shot 8-waiting 0; import -window root shots/8-host-asks.png
+tap 'ID หรือ IP'; adb shell input text 10.0.2.2; adb shell input keyevent 66; sleep 7; shot 8-waiting 0; import -window root shots/8-host-asks.png
 xdotool mousemove 795 631 click 1; sleep 6
 for w in $(xdotool search --onlyvisible --name 'IngUn Desk'); do xdotool windowminimize "$w"; done
 display -borderwidth 0 -geometry 1280x800+0+0 -resize '1280x800!' design/sample-desktop.jpg & sleep 8

@@ -10,7 +10,7 @@ import '../i18n.dart';
 import '../state.dart';
 import '../version.dart';
 import 'knock.dart';
-import 'start.dart' show askText;
+import 'start.dart' show choosePassword;
 import 'update.dart';
 
 void openUrl(String url) => UrlOpener.instance.open(url);
@@ -34,8 +34,8 @@ class _SettingsState extends State<_Settings> {
   }
 
   Future<void> _password() async {
-    final t = await askText(context, title: tr('s.always'), hint: tr('s.alwaysRule'), secret: true, valid: (s) => s.trim().length >= 8);
-    if (t != null) await app.setAlways(t.trim());
+    await choosePassword(context);
+    if (mounted && isDesktop) setState(() => _auto = Desktop.autostart);
   }
 
   Future<void> _server() async {
@@ -106,6 +106,7 @@ class _SettingsState extends State<_Settings> {
                         decoration: InputDecoration(labelText: tr('s.name'), counterText: ''),
                         onChanged: (v) {
                           if (v.trim().isNotEmpty) app.change(() => app.name = v.trim());
+                          app.syncSoon();
                         }),
                     const SizedBox(height: 6),
                     toggle('s.open', app.open, (v) {
