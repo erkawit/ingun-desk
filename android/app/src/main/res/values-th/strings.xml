@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hands">ให้เครื่องที่คุณอนุญาตแตะและพิมพ์บนหน้าจอนี้ได้ระหว่างเชื่อมต่อ แอปอ่านช่องข้อความที่กำลังใช้เพื่อพิมพ์ลงไปเท่านั้น และไม่เก็บข้อมูลใด ๆ</string>
+    <string name="ready">พร้อมให้เชื่อมต่อ</string>
+    <string name="ready_id">ID %1$s</string>
+    <string name="sharing">%1$s กำลังดูหน้าจอนี้</string>
+    <string name="sharing_hint">แตะเพื่อเปิด IngUn Desk และหยุด</string>
+    <string name="knock">%1$s ขอเชื่อมต่อ</string>
+    <string name="knock_hint">แตะเพื่อตอบ</string>
+    <string name="channel_ready">รอการเชื่อมต่อ</string>
+    <string name="channel_knock">มีคนขอเชื่อมต่อ</string>
+</resources>
