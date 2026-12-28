@@ -132,6 +132,26 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: android-unsigned, path: build/app/outputs/flutter-apk/app-release.apk }
 
+  # Registers a device, then makes, uses and deletes an account on the real
+  # account server. On its own, so that its state doesn't hold up the rest.
+  account:
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: linux, path: in }
+      - name: Use the account server
+        env: { INGUN_UPDATES: 'off', INGUN_CHECK_ACCOUNT: '1', INGUN_DESK_MACHINE: ingun-desk-check, LIBGL_ALWAYS_SOFTWARE: '1' }
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb openbox pulseaudio ./in/IngUn-Desk.deb
+          export DISPLAY=:7 XDG_RUNTIME_DIR=$(mktemp -d) INGUN_DESK_DATA=$(mktemp -d)
+          Xvfb :7 -screen 0 1280x800x24 -nolisten tcp & sleep 2
+          openbox & pulseaudio --start --exit-idle-time=-1 -n -L "module-null-sink sink_name=out" -L module-native-protocol-unix || true
+          timeout 300 ingun-desk --check="$PWD/check.json" > log.txt 2>&1 || { cat log.txt check.json; exit 1; }
+          cat check.json
+
   # The Linux app controls a phone.
   phone:
     needs: [linux, android]
