@@ -12,11 +12,16 @@ running() { ps -axo comm= | grep -qF "$1"; }
 launchctl setenv INGUN_UPDATES off
 open dist/IngUn-Desk.dmg; sleep 5; shot setup-0-disk
 codesign --verify --deep --strict "$V"
-open "$V"; sleep 9
+open --stderr "$PWD/shots/log-setup.txt" "$V"; sleep 9
 running "$V" || fail "The installer did not open"
 shot setup-1-welcome
 key 36 0.6; shot setup-2-installing; sleep 6; shot setup-3-done
-codesign --verify --deep --strict "$APP" || fail "Nothing was installed"
+if [ ! -e "$APP" ]; then
+  cat shots/log-setup.txt || true
+  osascript -e 'tell application "System Events" to tell process "IngUn Desk" to get {frontmost, name of windows, value of attribute "AXMain" of windows, value of attribute "AXFocusedUIElement"}' || true
+  fail "Nothing was installed"
+fi
+codesign --verify --deep --strict "$APP"
 key 36 9
 running "$APP/Contents/MacOS/" || fail "The installed app did not open"
 shot 1-home

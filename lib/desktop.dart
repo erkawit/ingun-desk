@@ -109,13 +109,12 @@ class Desktop {
 
   // ---- The window of the installer
 
-  static Window? _setup;
+  static final Window? _setup = WindowManager.instance.getCurrent() ?? WindowManager.instance.getAll().firstOrNull;
   static void setupWindow(Size s) {
-    final w = _setup = WindowManager.instance.getCurrent() ?? WindowManager.instance.getAll().firstOrNull;
     // On a Mac, the runner has made it so before it appeared.
-    if (w == null || Platform.isMacOS) return;
-    w
-      ..title = 'IngUn Desk'
+    if (Platform.isMacOS) return;
+    _setup
+      ?..title = 'IngUn Desk'
       ..titleBarStyle = TitleBarStyle.hidden
       ..setSize(s.toNative(), false)
       ..isResizable = false

@@ -17,6 +17,23 @@ class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
   }
 
+  // Flutter asks for the keyboard once, when the first button takes the focus.
+  // If that comes before the window is ready, keys would go nowhere.
+  override func becomeKey() {
+    super.becomeKey()
+    focusContent()
+  }
+
+  override func sendEvent(_ event: NSEvent) {
+    if event.type == .keyDown { focusContent() }
+    super.sendEvent(event)
+  }
+
+  private func focusContent() {
+    guard firstResponder === self, let view = contentView else { return }
+    if let target = ([view] + view.subviews).first(where: { $0.acceptsFirstResponder }) { makeFirstResponder(target) }
+  }
+
   /// The same rule as isSetupCopy in lib/setup/install.dart: started from the
   /// disk image, or from where macOS runs downloaded apps that never moved.
   private var isSetup: Bool {
