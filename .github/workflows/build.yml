@@ -170,7 +170,7 @@ jobs:
           "$BT/zipalign" -f -p 4 in/android-unsigned/app-release.apk test.apk
           "$BT/apksigner" sign --ks t.jks --ks-pass pass:android test.apk
           sudo apt-get update -q
-          sudo apt-get install -yq xvfb openbox imagemagick pulseaudio ./in/linux/IngUn-Desk.deb
+          sudo apt-get install -yq xvfb openbox xdotool imagemagick pulseaudio ./in/linux/IngUn-Desk.deb
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Use the app on an emulator

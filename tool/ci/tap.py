@@ -1,4 +1,4 @@
-"""Finds something on the emulator's screen by its text and taps it.
+"""Finds something on the emulator's screen by its text, or class, and taps it.
 
 tap.py TEXT, tap.py --hold TEXT, or tap.py --drag TEXT ONTO_TEXT
 tap.py --end TEXT taps near the right end of it, where a file has its menu.
@@ -25,7 +25,7 @@ def find(want, last=False):
         seen = adb("exec-out", "cat", "/sdcard/ui.xml") or seen
         nodes = re.findall(r"<node[^>]*>", seen)
         for node in reversed(nodes) if last else nodes:
-            text = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
+            text = " ".join(re.findall(r'(?:text|content-desc|class)="([^"]*)"', node))
             box = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
             if want in text and box:
                 l, t, r, b = map(int, box.groups())
