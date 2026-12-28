@@ -184,7 +184,7 @@ class _ControlState extends State<_Control> {
         const SizedBox(height: 14),
         FilledButton.icon(
           onPressed: _go,
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 50), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 50), textStyle: const TextStyle(fontFamily: 'Anuphan', fontSize: 16, fontWeight: FontWeight.w600)),
           icon: const Icon(Icons.screen_share_outlined, size: 20),
           label: Text(tr('connect')),
         ),
