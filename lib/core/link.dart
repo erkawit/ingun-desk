@@ -30,11 +30,14 @@ enum Door { ask, once, always, back }
 /// Two devices that checked each other. Everything sent here is sealed; what
 /// carries it cannot read or change it.
 class Link {
-  Link._(this._wire, this._keys, this._sid, this.door);
+  Link._(this._wire, this._keys, this._sid, this.door, [this.key]);
   final Wire _wire;
   final Keys _keys;
   final String _sid;
   final Door door;
+
+  /// The host's side: the password that opened, as a number.
+  final BigInt? key;
 
   /// Shown on both sides when a person has to accept.
   String get code => _keys.code;
@@ -133,17 +136,22 @@ typedef Doors = Map<Door, BigInt>;
 /// Slows down whoever guesses passwords, across all connections.
 class Guard {
   int _wrong = 0;
-  DateTime _until = DateTime(2000);
+  DateTime _until = DateTime(2000), _last = DateTime(2000);
   bool get locked => DateTime.now().isBefore(_until);
 
   /// True when the one-time password should be replaced.
   bool wrong() {
+    final now = DateTime.now();
+    if (now.difference(_last).inHours >= 24) _wrong = 0;
+    _last = now;
     _wrong++;
     if (_wrong % 5 != 0) return false;
-    _until = DateTime.now().add(Duration(minutes: 1 << (_wrong ~/ 5 - 1).clamp(0, 6)));
+    _until = now.add(Duration(minutes: 1 << (_wrong ~/ 5 - 1).clamp(0, 6)));
     return true;
   }
 
+  /// Only for the password that stays. Whoever has a lesser one could else use
+  /// it to go on guessing that one for ever.
   void right() => _wrong = 0;
 }
 
@@ -218,9 +226,9 @@ class Greeter {
             final keys = Keys(Link._transcript(_sid, share, pake.share, pake.shared(share), pake.w), controller: false);
             if (!sameBytes(keys.confirm, base64.decode(proof))) continue;
             _late.cancel();
-            if (door != Door.ask) guard.right();
+            if (door == Door.always) guard.right();
             wire.send({'t': 'ok', 's': _sid, 'door': door.index, ...keys.seal(const {})});
-            onLink(_link = Link._(wire, keys, _sid, door));
+            onLink(_link = Link._(wire, keys, _sid, door, pake.w));
             return;
           }
           if (guard.wrong()) onWrong();

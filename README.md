@@ -2,8 +2,8 @@
 
 # IngUn Desk
 
-รีโมตเดสก์ท็อปที่เบาและไว ใช้ข้ามกันได้ระหว่าง Windows, macOS, Linux และ Android
-Light, fast remote desktop between Windows, macOS, Linux and Android.
+รีโมตเดสก์ท็อปที่เบาและไวสำหรับ Windows, macOS และ Linux ควบคุมได้จากมือถือ Android ด้วย
+Light, fast remote desktop for Windows, macOS and Linux, also from an Android phone.
 
 เว็บไซต์และตัวติดตั้ง / Website and downloads: <https://ingun-desk.vercel.app>
 
@@ -13,7 +13,7 @@ Light, fast remote desktop between Windows, macOS, Linux and Android.
 - `lib/core/meet.dart`, `lib/core/lan.dart`: two devices find each other over Supabase Realtime by ID, or over the local network (port 47820, TCP and UDP). Only the sealed set-up messages pass through the meeting server.
 - `lib/core/host.dart`, `lib/core/client.dart`: picture, sound, input, chat, clipboard and files go straight between the devices over WebRTC, which encrypts them.
 - `lib/core/machine.dart`: the ten-digit ID, see below. `lib/core/account.dart`, `server/account.sql`: the optional IngUn account, which keeps favorites and history.
-- `lib/core/input/`: mouse and keyboard on each system. Android uses an accessibility service, Wayland the desktop's own portal.
+- `lib/core/input/`: mouse and keyboard on each system. Wayland uses the desktop's own portal. Android has none: a phone only controls computers, and `tool/ci/android.sh` fails if the APK asks for more.
 - `lib/setup/`: the installer's screens on Windows, Mac and Linux. `lib/updates.dart`: updates inside the app.
 
 ## The ID of a device
@@ -66,7 +66,8 @@ Raise `version` in `pubspec.yaml`, write both CHANGELOGs, merge, and publish a G
 - The installers for Windows and Mac carry no paid certificate, so both systems warn once.
 - Windows does not let the app control its sign-in screen and administrator prompts.
 - A Mac's sound is not sent.
-- Android asks on the phone each time before the screen is shared.
+- Nobody can connect to a phone; it only controls.
+- Whoever may exchange files reaches all files of the account that runs the app, except the app's own settings.
 - Without TURN, some mobile networks cannot be reached directly.
 
 ## Credits

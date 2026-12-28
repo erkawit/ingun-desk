@@ -72,9 +72,11 @@ class ClientSession extends Session {
     try {
       switch (m['t']) {
         case 'yes':
-          peerId = '${m['id']}';
-          peerName = '${m['name']}';
-          peerOs = '${m['os']}';
+          peerId = plain(m['id'], 10);
+          peerName = plain(m['name'], 40);
+          peerOs = plain(m['os'], 10);
+          // Of version 1.0.0, which still let itself be controlled.
+          if (peerOs == 'android') return await end('noPhone');
           perms = Perms.of(m['perms']);
           _screens(m['screens']);
           screenId = m['screen'] as String?;

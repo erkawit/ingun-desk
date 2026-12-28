@@ -16,7 +16,7 @@ const CHAPTERS = [
     ["h", T("Linux", "Linux")],
     ["ul", [T("Debian และ Ubuntu: เปิดไฟล์ .deb ด้วยโปรแกรมติดตั้งของเครื่อง", "Debian and Ubuntu: open the .deb file with your system's installer."), T("ระบบอื่น: พิมพ์ [[sh IngUn-Desk-Setup.run]] ในเทอร์มินัล ติดตั้งให้เฉพาะคุณ ไม่ต้องใช้รหัสผ่านผู้ดูแล", "Other systems: type [[sh IngUn-Desk-Setup.run]] in a terminal. It installs for you alone and needs no administrator password."), T("ต้องมี PulseAudio หรือ PipeWire ทำงานอยู่ ซึ่งเดสก์ท็อปส่วนใหญ่มีให้แล้ว", "PulseAudio or PipeWire must be running, as on most desktops.")]],
     ["h", T("Android", "Android")],
-    ["ol", [T("เปิดไฟล์ APK แล้วอนุญาตให้เบราว์เซอร์ติดตั้งแอปถ้าเครื่องถาม", "Open the APK, and allow your browser to install apps if asked."), T("ถ้าจะให้คนอื่นแตะและพิมพ์บนมือถือเครื่องนี้ เปิด IngUn Desk ในการตั้งค่า การช่วยเหลือพิเศษ ของ Android", "If others are to tap and type on this phone, turn on IngUn Desk in Android's Accessibility settings.")]]
+    ["ol", [T("เปิดไฟล์ APK แล้วอนุญาตให้เบราว์เซอร์ติดตั้งแอปถ้าเครื่องถาม", "Open the APK, and allow your browser to install apps if asked."), T("ใช้มือถือควบคุมคอมได้ทันที ไม่ต้องเปิดสิทธิ์พิเศษ Android จะถามเรื่องไฟล์เฉพาะตอนที่คุณเปิดหน้าโอนไฟล์", "The phone can control a computer right away, without any special permission. Android asks about files only when you open the file panel.")]]
   ]],
   ["connect", T("เชื่อมต่อ", "Connect"), [
     ["img", "home", T("หน้าหลักของ IngUn Desk", "The home page of IngUn Desk")],
@@ -48,8 +48,8 @@ const CHAPTERS = [
     ["h", T("ควบคุมคอมจากมือถือ", "Control a computer from a phone")],
     ["table", [[T("ท่าทาง", "Gesture"), T("ผลลัพธ์", "Result")], [T("แตะ", "Tap"), T("คลิก", "Click")], [T("แตะค้าง", "Press and hold"), T("คลิกขวา", "Right-click")], [T("เลื่อนสองนิ้ว", "Two fingers up or down"), T("เลื่อนหน้า", "Scroll")], [T("กางหรือหุบสองนิ้ว", "Pinch"), T("ซูมภาพ", "Zoom the picture")]]],
     ["p", T("กดปุ่มโหมดเพื่อเปลี่ยนระหว่างแตะตรงจุดกับใช้จอเป็นทัชแพด ปุ่มคีย์บอร์ดจะเปิดคีย์บอร์ดของมือถือพร้อมแถว [[Ctrl]] [[Alt]] [[Tab]] และปุ่มลูกศร", "The mode button switches between tapping where you point and using the screen as a touchpad. The keyboard button opens your phone's keyboard with a row of [[Ctrl]], [[Alt]], [[Tab]] and arrow keys.")],
-    ["h", T("ให้คนอื่นควบคุมมือถือ", "Let others control your phone")],
-    ["p", T("Android จะถามก่อนแชร์หน้าจอทุกครั้ง แม้ใช้รหัสผ่านถาวร จึงต้องมีคนอยู่ที่มือถือ กดหยุดได้จากแถบแจ้งเตือน", "Android asks before every screen share, even with a permanent password, so someone must be at the phone. Stop it from the notification.")]
+    ["h", T("มือถือเป็นผู้ควบคุมเท่านั้น", "A phone only controls")],
+    ["p", T("แอปบน Android ควบคุมคอม Windows, Mac และ Linux ได้ แต่ไม่มีใครเชื่อมต่อเข้ามาดูหรือควบคุมมือถือได้ ถ้ายังใช้รุ่น 1.0.0 ให้อัปเดต แล้วสิทธิ์การช่วยเหลือพิเศษของ IngUn Desk จะหายไปเอง", "The Android app controls computers with Windows, macOS and Linux, and nobody can connect to see or control the phone. If you still have version 1.0.0, update it, and the accessibility service of IngUn Desk goes away.")]
   ]],
   ["files", T("โอนไฟล์", "Files"), [
     ["img", "files", T("แผงโอนไฟล์", "The file panel")],
@@ -57,7 +57,7 @@ const CHAPTERS = [
     ["p", T("ข้อความที่คัดลอกจะไปอยู่ในคลิปบอร์ดของอีกเครื่องด้วย ถ้าอนุญาตไว้ ส่วนไฟล์ให้ใช้แผงโอนไฟล์", "Text that you copy also lands in the clipboard of the other device, if allowed. For files, use the panel.")]
   ]],
   ["safety", T("ความปลอดภัย", "Security"), [
-    ["ul", [T("อย่าให้ ID และรหัสผ่านกับคนที่โทรมาหาคุณก่อน ธนาคารและหน่วยงานรัฐไม่ขอควบคุมเครื่องของคุณ", "Never give your ID and password to someone who called you first. Banks and public offices do not ask to control your device."), T("กดรีเฟรชข้างรหัสผ่านครั้งเดียวเมื่อช่วยกันเสร็จ", "Press refresh next to the one-time password when the help is over."), T("ปิด {{ให้เครื่องอื่นเชื่อมต่อมาได้}} เมื่อไม่ใช้", "Turn off {{Let other devices connect}} when you do not need it."), T("เลือกสิ่งที่อนุญาตได้แยกกัน ทั้งเมาส์ คลิปบอร์ด ไฟล์ และเสียง", "Allow the mouse, clipboard, files and sound one by one.")]]
+    ["ul", [T("อย่าให้ ID และรหัสผ่านกับคนที่โทรมาหาคุณก่อน ธนาคารและหน่วยงานรัฐไม่ขอควบคุมเครื่องของคุณ", "Never give your ID and password to someone who called you first. Banks and public offices do not ask to control your device."), T("รหัสผ่านครั้งเดียวใช้ได้แค่ครั้งเดียว แล้วแอปจะสร้างรหัสใหม่ให้เอง", "The one-time password opens once. Then the app makes a new one."), T("ปิด {{ให้เครื่องอื่นเชื่อมต่อมาได้}} เมื่อไม่ใช้", "Turn off {{Let other devices connect}} when you do not need it."), T("เลือกสิ่งที่อนุญาตได้แยกกัน ทั้งเมาส์ คลิปบอร์ด ไฟล์ และเสียง", "Allow the mouse, clipboard, files and sound one by one."), T("ให้สิทธิ์ไฟล์เฉพาะคนที่ไว้ใจ เพราะเปิดและส่งไฟล์ทุกไฟล์ที่บัญชีของคุณเข้าถึงได้", "Allow files only to people you trust. They can open and send any file that your account can.")]]
   ]],
   ["update", T("อัปเดต", "Updates"), [
     ["p", T("แอปตรวจหารุ่นใหม่เองและแสดงปุ่มเมื่อมี กด {{อัปเดต}} แล้วแอปจะดาวน์โหลด ตรวจไฟล์ และเปิดใหม่ ตรวจเองได้ใน {{ตั้งค่า}} หรือปิดการตรวจอัตโนมัติก็ได้", "The app looks for new versions by itself and shows a button. Press {{Update}}, and it downloads, checks the file and reopens. You can also check in {{Settings}}, or turn automatic checks off.")],
@@ -67,7 +67,7 @@ const CHAPTERS = [
     ["h", T("เชื่อมต่อไม่ได้", "It does not connect")],
     ["ul", [T("ดูว่าทั้งสองเครื่องขึ้นว่า พร้อมให้เชื่อมต่อ", "See that both devices say they are ready."), T("เครือข่ายมือถือหรือองค์กรบางแห่งไม่ยอมให้สองเครื่องต่อกันตรง ลองเปลี่ยน Wi-Fi หรือใช้เครือข่ายเดียวกัน", "Some mobile and company networks do not let two devices connect directly. Try another Wi-Fi, or the same network."), T("ใส่รหัสผ่านผิดหลายครั้ง เครื่องปลายทางจะพักรับและเปลี่ยนรหัสครั้งเดียว ให้ดูรหัสใหม่", "After several wrong passwords, the other device pauses and changes its one-time password. Look up the new one.")]],
     ["h", T("เห็นภาพแต่ควบคุมไม่ได้", "You see the picture but cannot control it")],
-    ["ul", [T("Windows: หน้าต่างขอสิทธิ์ผู้ดูแลและหน้าลงชื่อเข้าใช้ ต้องให้คนที่เครื่องนั้นกดเอง", "Windows: someone at that computer must answer administrator prompts and the sign-in screen."), T("Mac: เปิดสิทธิ์ Accessibility", "Mac: allow Accessibility."), T("Android: เปิดบริการช่วยเหลือพิเศษของ IngUn Desk", "Android: turn on the accessibility service of IngUn Desk.")]],
+    ["ul", [T("Windows: หน้าต่างขอสิทธิ์ผู้ดูแลและหน้าลงชื่อเข้าใช้ ต้องให้คนที่เครื่องนั้นกดเอง", "Windows: someone at that computer must answer administrator prompts and the sign-in screen."), T("Mac: เปิดสิทธิ์ Accessibility", "Mac: allow Accessibility.")]],
     ["h", T("ไม่ได้ยินเสียง", "There is no sound")],
     ["p", T("ส่งเสียงได้จาก Windows และ Linux เท่านั้น", "Only Windows and Linux send their sound.")]
   ]]

@@ -152,7 +152,7 @@ jobs:
           timeout 300 ingun-desk --check="$PWD/check.json" > log.txt 2>&1 || { cat log.txt check.json; exit 1; }
           cat check.json
 
-  # The Linux app controls a phone.
+  # A phone controls the Linux app.
   phone:
     needs: [linux, android]
     runs-on: ubuntu-latest

@@ -60,6 +60,31 @@ void main() {
     expect(() => safePath('../..'), throwsFormatException);
   });
 
+  test('The settings of the app stay out of reach', () async {
+    final dir = await Directory.systemTemp.createTemp('ingun');
+    final own = await Directory('${dir.path}/home/app').create(recursive: true);
+    await File('${own.path}/settings.json').writeAsString('secret');
+    await File('${dir.path}/home/letter.txt').writeAsString('hello');
+    privateFolder = own.path;
+    addTearDown(() async {
+      privateFolder = null;
+      await dir.delete(recursive: true);
+    });
+    await Link('${dir.path}/way').create(own.path);
+    for (final x in [own.path, '${own.path}/settings.json', '${dir.path}/home/../home/app', '${dir.path}/way/settings.json', '${own.path}/new/one']) {
+      expect(await isPrivate(x), true, reason: x);
+    }
+    expect(await isPrivate('${dir.path}/home'), false);
+    expect(await isPrivate(''), false);
+    // Nor does it leave with the folder that it is in.
+    final said = <String>[];
+    final j = SendJob(1, 'home', () {}, ['${dir.path}/home'], (b) async => said.add(String.fromCharCodes(b.skip(5))), () async {});
+    await j.run();
+    expect(j.state, JobState.done);
+    expect(said.join(), contains('letter.txt'));
+    expect(said.join(), isNot(contains('settings.json')));
+  });
+
   test('A missing file is reported', () async {
     final (s, r) = await move([p.join(t.path, 'no')], t.path);
     expect((s.state, r.state), (JobState.failed, JobState.failed));

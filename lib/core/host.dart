@@ -7,7 +7,6 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'files.dart';
 import 'input/injector.dart';
 import 'link.dart';
-import 'native.dart';
 import 'session.dart';
 
 /// Somebody looks at this device.
@@ -49,12 +48,15 @@ class HostSession extends Session {
     try {
       switch (m['t']) {
         case 'me':
-          peerId = '${m['id']}';
-          peerName = '${m['name']}';
-          peerOs = '${m['os']}';
+          // Said once: the person here agrees to what they read.
+          if (_known.isCompleted) return;
+          peerId = plain(m['id'], 10);
+          peerName = plain(m['name'], 40);
+          peerOs = plain(m['os'], 10);
           filesOnly = m['files'] == true;
+          if (filesOnly) perms = perms.copy(control: false, clipboard: false, audio: false);
           quality = Quality.values.elementAtOrNull(m['q'] as int? ?? 0) ?? Quality.auto;
-          if (!_known.isCompleted) _known.complete();
+          _known.complete();
           touch();
         case 'sdp':
           // Begin with a sharp picture instead of working up to one; a slow
@@ -85,7 +87,7 @@ class HostSession extends Session {
     _patience.cancel();
     touch();
     try {
-      // Android and Wayland ask the person first, who may take their time.
+      // Wayland asks the person first, who may take their time.
       if (!filesOnly) await _openScreen();
       if (over) return;
       _patience = Timer(const Duration(seconds: 40), () => unawaited(end('noRoute')));
@@ -116,7 +118,7 @@ class HostSession extends Session {
   List<Object?> get _screenList => [for (final s in screens) {'id': s.id, 'name': s.name, 'w': s.width.round(), 'h': s.height.round()}];
   bool _mayControl = false;
 
-  /// macOS and Android let the person allow control while connected.
+  /// macOS lets the person allow control while connected.
   Future<void> checkControl() async {
     final now = input != null && await input!.allowed;
     if (now == _mayControl) return;
@@ -131,17 +133,10 @@ class HostSession extends Session {
   Future<void> _openScreen() async {
     input = Injector.create();
     _mayControl = input != null && await input!.allowed;
-    if (input is AndroidInjector) await (input as AndroidInjector).measure();
     screens = input?.screens() ?? const [];
     final first = screens.where((s) => s.primary).firstOrNull ?? screens.firstOrNull;
     screenId = first?.id;
     input?.screen = first;
-    if (Platform.isAndroid) {
-      if (await Native.call<bool>('toFront', {'name': peerName}) == false) throw const LinkError('noAnswer');
-      if (!await Helper.requestCapturePermission(fullScreenOnly: true)) throw const LinkError('denied');
-      // Android shows the screen only to an app with a visible notice.
-      await Native.call<void>('startSharing', {'name': peerName});
-    }
     _stream = await _capture();
     _control = Timer.periodic(const Duration(seconds: 2), (_) => unawaited(checkControl()));
   }
@@ -149,19 +144,15 @@ class HostSession extends Session {
   Future<MediaStream> _capture() async {
     await setUpWebRtc();
     var id = screenId;
-    if (!Platform.isAndroid) {
-      // The capture finds a screen only after it was listed.
-      final l = await desktopCapturer.getSources(types: [SourceType.Screen]);
-      if (l.isEmpty) throw const LinkError('noScreen');
-      if (!l.any((s) => s.id == id)) id = l.first.id;
-    }
+    // The capture finds a screen only after it was listed.
+    final l = await desktopCapturer.getSources(types: [SourceType.Screen]);
+    if (l.isEmpty) throw const LinkError('noScreen');
+    if (!l.any((s) => s.id == id)) id = l.first.id;
     return navigator.mediaDevices.getDisplayMedia({
-      'video': Platform.isAndroid
-          ? true
-          : {
-              'deviceId': {'exact': id},
-              'mandatory': {'frameRate': quality.fps.toDouble()},
-            },
+      'video': {
+        'deviceId': {'exact': id},
+        'mandatory': {'frameRate': quality.fps.toDouble()},
+      },
       // A Mac's sound cannot be recorded this way.
       'audio': perms.audio && _stream == null && (Platform.isWindows || Platform.isLinux),
     });
@@ -263,12 +254,7 @@ class HostSession extends Session {
         final t = '${m['s']}';
         if (t.length <= 20000) await control?.text(t);
       case 'act':
-        switch (m['a']) {
-          case 'lock':
-            await control?.lock();
-          case 'home' || 'back' || 'recents' || 'notifications' when Platform.isAndroid && control != null:
-            Native.send('global', {'what': m['a']});
-        }
+        if (m['a'] == 'lock') await control?.lock();
       case 'set':
         final q = Quality.values.elementAtOrNull(m['q'] as int? ?? quality.index) ?? quality;
         final fps = q.fps != quality.fps;
@@ -281,7 +267,7 @@ class HostSession extends Session {
           input?.screen = s;
         }
         if (m['pause'] is bool) paused = m['pause'] as bool;
-        if (moved || (fps && !Platform.isAndroid && !Platform.isMacOS)) {
+        if (moved || (fps && !Platform.isMacOS)) {
           await _recapture();
         } else {
           await _tune();
@@ -297,10 +283,7 @@ class HostSession extends Session {
     final q = m['q'];
     if (!perms.files) return tell({'t': 'ls.r', 'q': q, 'err': 'notAllowed'});
     try {
-      if (Platform.isAndroid && !(await Native.call<bool>('hasStorage') ?? false)) {
-        Native.send('askStorage');
-        return tell({'t': 'ls.r', 'q': q, 'err': 'storage'});
-      }
+      if (await isPrivate('${m[m['t'] == 'put' ? 'to' : 'path'] ?? ''}')) throw const FileSystemException('Not allowed');
       switch (m['t']) {
         case 'ls':
           final path = '${m['path']}';
@@ -328,6 +311,11 @@ class HostSession extends Session {
   void allow(Perms p) {
     perms = p;
     if (!p.control) input?.releaseAll();
+    if (!p.files) {
+      for (final j in jobs.where((j) => j.state == JobState.running).toList()) {
+        stopJob(j);
+      }
+    }
     for (final t in _stream?.getAudioTracks() ?? const <MediaStreamTrack>[]) {
       t.enabled = p.audio;
     }
@@ -349,6 +337,5 @@ class HostSession extends Session {
     }
     await _stream?.dispose();
     _stream = null;
-    if (Platform.isAndroid) await Native.call<void>('stopSharing');
   }
 }

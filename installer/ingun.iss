@@ -1,11 +1,11 @@
-; Inno Setup script. Build: iscc /DAppVersion=1.0.0 installer\ingun.iss
+; Inno Setup script. Build: iscc /DAppVersion=1.0.1 installer\ingun.iss
 ;
 ; Double-clicked, it unpacks the app to a temporary folder and starts it with
 ; --setup. The app then shows the installer (lib/setup) and runs this program
 ; again with /VERYSILENT for the actual work. Silent installs skip the screens,
 ; and /CLASSIC=1 shows Inno Setup's own.
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 [Setup]
 AppId={{0D393C47-17C7-4F59-8EAF-6FD4E16782D0}

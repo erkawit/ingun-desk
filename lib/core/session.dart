@@ -43,6 +43,12 @@ class ChatLine {
   final DateTime at;
 }
 
+/// What the other side says about itself, fit to be shown in one line.
+String plain(Object? s, int most) {
+  final t = '${s ?? ''}'.replaceAll(RegExp(r'[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u2069]+'), ' ').trim();
+  return t.runes.length <= most ? t : '${String.fromCharCodes(t.runes.take(most))}…';
+}
+
 enum Phase { waiting, connecting, live, lost, ended }
 
 /// What both ends of a connection share: the peer connection with its three

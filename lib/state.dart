@@ -18,13 +18,18 @@ import 'core/link.dart';
 import 'core/machine.dart';
 import 'core/meet.dart';
 import 'core/native.dart';
+import 'core/files.dart' show privateFolder;
 import 'core/pake.dart';
+import 'core/passes.dart';
 import 'core/session.dart';
 import 'updates.dart';
 
 late AppState app;
 
 String get systemName => Platform.operatingSystem;
+
+/// Whether others can connect to this device. A phone only controls computers.
+bool canHost = !Platform.isAndroid;
 
 /// A device that was connected to before.
 class Peer {
@@ -108,6 +113,7 @@ class AppState extends ChangeNotifier {
     final own = Platform.environment['INGUN_DESK_DATA'];
     final dir = own ?? (await getApplicationSupportDirectory()).path;
     app = AppState(dir);
+    privateFolder = dir;
     await app._read();
   }
 
@@ -139,6 +145,10 @@ class AppState extends ChangeNotifier {
     quality = Quality.values.asNameMap()[j['quality']] ?? Quality.auto;
     swapCommand = j['swapCommand'] != false;
     stay = j['stay'] != false;
+    if (!canHost) {
+      open = askOpen = false;
+      alwaysKey = null;
+    }
     if (j['server'] case {'url': final String u, 'key': final String k}) ownServer = MeetServer(u, k);
     config = Config.of(j['config']) ?? Config.standard;
     peers.addAll([for (final x in j['peers'] as List? ?? const []) ?Peer.of(x)]);
@@ -180,7 +190,7 @@ class AppState extends ChangeNotifier {
   /// Asks the register whether another machine has this number already.
   Future<void> _claim() async {
     final at = config.account, m = _machines.where((m) => m.mark == _mark).firstOrNull;
-    if (at == null || m == null || _claimed == id) return;
+    if (!canHost || at == null || m == null || _claimed == id) return;
     try {
       final now = await Account.claim(at, proof: m.proof, wanted: id);
       if (!RegExp(r'^[1-9]\d{9}$').hasMatch(now)) return;
@@ -192,7 +202,6 @@ class AppState extends ChangeNotifier {
         await freshPassword();
         await _desk?.close();
         _desk = CloudDesk(meet, id, _caller, () => open);
-        keepAwake();
         notifyListeners();
       }
       saveSoon();
@@ -281,23 +290,18 @@ class AppState extends ChangeNotifier {
   static int get _port => int.tryParse(Platform.environment['INGUN_DESK_PORT'] ?? '') ?? lanPort;
 
   Future<void> startServices() async {
-    await freshPassword();
+    if (canHost) await freshPassword();
     meet.addListener(notifyListeners);
     if (Platform.environment['INGUN_DESK_CLOUD'] != 'off') {
-      _desk = CloudDesk(meet, id, _caller, () => open);
+      if (canHost) _desk = CloudDesk(meet, id, _caller, () => open);
       meet.start();
       unawaited(_refreshConfig());
       Timer.periodic(const Duration(hours: 6), (_) => unawaited(_refreshConfig()));
     }
+    if (!canHost) return;
     _lan = LanDesk(info: () => {'id': id, 'name': name, 'os': systemName}, onCaller: _caller, awake: () => open, wanted: _port);
     await _lan!.start();
-    keepAwake();
     notifyListeners();
-  }
-
-  /// Android lets an app listen in the background only with a visible notice.
-  void keepAwake() {
-    if (Platform.isAndroid) Native.send(open ? 'listen' : 'unlisten', {'id': spaced(id)});
   }
 
   Future<void> _refreshConfig() async {
@@ -339,15 +343,14 @@ class AppState extends ChangeNotifier {
   }
 
   static BigInt _big(String hex) => BigInt.parse(hex, radix: 16);
-  final _backs = <String, DateTime>{};
+  final _passes = Passes();
   Doors _doors() {
-    _backs.removeWhere((_, until) => DateTime.now().isAfter(until));
+    if (!canHost) return const {};
     return {
       if (askOpen) Door.ask: noPassword,
       if (_onceKey case final k?) Door.once: _big(k),
       if (alwaysKey case final k?) Door.always: _big(k),
-      // One pass at a time; the newest is the one that may be needed.
-      if (_backs.isNotEmpty) Door.back: _big(_backs.keys.last),
+      if (_passes.newest case final p?) Door.back: p.key,
     };
   }
 
@@ -358,56 +361,56 @@ class AppState extends ChangeNotifier {
   /// Those who wait for the person here to agree.
   Iterable<HostSession> get asking => hosts.where((h) => h.phase == Phase.waiting && h.link.door == Door.ask && h.peerId.isNotEmpty);
 
+  @visibleForTesting
+  void caller(Wire w) => _caller(w);
   void _caller(Wire w) => Greeter(w, _doors, guard, onLink: _arrived, onWrong: () => unawaited(freshPassword()), id: id);
 
   Future<void> _arrived(Link link) async {
-    if (hosts.where((h) => !h.over).length >= 4) {
+    // It opens once. Whoever used it has a pass now, should the line break.
+    if (link.door == Door.once) unawaited(freshPassword());
+    final from = link.door == Door.back ? _passes.find(link.key) : null;
+    if (hosts.where((h) => !h.over).length >= 4 || link.door == Door.back && from == null) {
       link.send(const {'t': 'bye', 'why': 'denied'});
       return link.close();
     }
-    final back = await _pass();
-    final h = HostSession(link, me: {'id': id, 'name': name, 'os': systemName}, ice: config.ice, allowed: allowed, backPass: back.$1, swapCommand: swapCommand);
+    final old = from?.session as HostSession?;
+    final back = randomToken();
+    final key = _big(await compute(passwordKey, (back, id)));
+    final h = HostSession(link, me: {'id': id, 'name': name, 'os': systemName}, ice: config.ice, allowed: old?.perms ?? allowed, backPass: back, swapCommand: swapCommand);
+    final pass = Pass(back, key, h, from);
     hosts.add(h);
     h.addListener(() {
+      if (h.phase == Phase.live) _passes.arrived(pass);
       if (h.phase == Phase.ended) {
         hosts.remove(h);
         if (h.why != 'left' && h.why != 'stopped' && h.why != 'denied') {
-          // It may come back by itself for a while.
-          _backs[back.$2] = DateTime.now().add(const Duration(minutes: 3));
+          _passes.broke(pass);
         } else {
-          _backs.remove(back.$2);
+          _passes.ended(pass);
         }
         if (h.why == 'noScreen') say('noScreen');
-        // The one-time password was seen by somebody who has now left.
-        if (h.link.door == Door.once && h.why == 'left') unawaited(freshPassword());
       }
       notifyListeners();
     });
     await h.known.timeout(const Duration(seconds: 15), onTimeout: () => h.end('failed'));
     if (h.over) return;
-    if (link.door == Door.back) {
+    if (old != null) {
+      // Let in for files alone, it does not get to see the screen.
+      if (old.filesOnly && !h.filesOnly) return h.end('denied');
       // The broken connection that this one takes the place of.
-      for (final old in hosts.where((x) => x != h && x.peerId == h.peerId && x.phase != Phase.waiting).toList()) {
-        unawaited(old.end('stopped', tellThem: false));
-      }
+      if (!old.over) unawaited(old.end('replaced', tellThem: false));
     }
-    _backs[back.$2] = DateTime.now().add(const Duration(hours: 24));
+    _passes.add(pass);
     if (link.door == Door.ask) {
       notifyListeners();
       onKnock?.call(h);
       return;
     }
-    if (Platform.isAndroid) onKnock?.call(h);
     await h.accept();
   }
 
   /// Brings the window up, or shows a notice.
   void Function(HostSession)? onKnock;
-
-  Future<(String, String)> _pass() async {
-    final pass = randomToken();
-    return (pass, await compute(passwordKey, (pass, id)));
-  }
 
   // ---- Looking at others
 
@@ -572,7 +575,8 @@ class AppState extends ChangeNotifier {
 
   /// What the account should know. Passwords stay on this device.
   List<Item> items() => [
-        Item('mine', id, {'name': name, 'os': systemName}, _now),
+        // The others list what they can connect to.
+        canHost ? Item('mine', id, {'name': name, 'os': systemName}, _now) : Item('mine', id, const {}, _now, gone: true),
         for (final x in peers) ...[
           if (x.changed > 0) Item('device', x.id, {'alias': x.alias, 'favorite': x.favorite}, x.changed),
           if (x.last > 0) Item('visit', x.id, {'name': x.name, 'os': x.os}, x.last),
@@ -588,7 +592,7 @@ class AppState extends ChangeNotifier {
     for (final i in l) {
       if (!RegExp(r'^[1-9]\d{9}$').hasMatch(i.key)) continue;
       if (i.kind == 'mine') {
-        if (i.gone || i.key == id) continue;
+        if (i.gone || i.key == id || i.value['os'] == 'android') continue;
         mine.add((own[i.key] ?? Peer(i.key))
           ..name = '${i.value['name'] ?? ''}'
           ..os = '${i.value['os'] ?? ''}');

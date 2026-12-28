@@ -33,8 +33,6 @@ Future<void> main(List<String> args) async {
       Desktop.start(hidden: hidden);
       app.onKnock = (_) => Desktop.instance?.show();
     });
-  } else {
-    app.onKnock = (h) => Native.send('knock', {'name': h.peerName});
   }
   unawaited(app.startServices());
   final check = args.where((a) => a.startsWith('--check=')).firstOrNull;
