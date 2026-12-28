@@ -3,7 +3,7 @@
 {
 const repo = "https://github.com/erkawit/ingun-desk", version = "1.0.0", at = `${repo}/releases/download/v${version}/`;
 window.RELEASE = {
-  published: false,
+  published: true,
   repo, version,
   sums: at + "SHA256SUMS.txt",
   windows: { url: at + "IngUn-Desk-Setup.exe", portable: at + "IngUn-Desk-Portable.zip", requires: "Windows 10 (1809)+ 64-bit" },
