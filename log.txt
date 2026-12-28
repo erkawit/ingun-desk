@@ -1,0 +1,47 @@
+
+(com.ingun.desk:5347): dbind-WARNING **: 11:13:02.767: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(com.ingun.desk:5347): Atk-CRITICAL **: 11:13:02.798: atk_socket_embed: assertion 'plug_id != NULL' failed
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+
+** (com.ingun.desk:5347): WARNING **: 11:13:22.338: Unable to find texture 94605881930960
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+
+** (com.ingun.desk:5347): WARNING **: 11:13:22.493: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:22.647: Unable to find texture 94605881930960
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+
+** (com.ingun.desk:5347): WARNING **: 11:13:22.802: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:22.957: Unable to find texture 94605881930960
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+
+** (com.ingun.desk:5347): WARNING **: 11:13:23.110: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:23.264: Unable to find texture 94605881930960
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+
+** (com.ingun.desk:5347): WARNING **: 11:13:23.426: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:23.581: Unable to find texture 94605881930960
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+
+** (com.ingun.desk:5347): WARNING **: 11:13:23.740: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:23.897: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:24.054: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:24.210: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:24.366: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:24.549: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:24.750: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:24.957: Unable to find texture 94605881930960
+
+** (com.ingun.desk:5347): WARNING **: 11:13:25.125: Unable to find texture 94605881930960
