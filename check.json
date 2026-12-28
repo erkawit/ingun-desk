@@ -1,0 +1,13 @@
+{
+ "knows this machine": "1 found",
+ "refuses a wrong password": "password",
+ "connects": "screens: [1024x768], control: true",
+ "shows the screen": "1024x768 H264, 29 fps, 154 kbps, 0 ms",
+ "moves the mouse": "(0.05, 0.6)",
+ "copies files both ways": "40 MB in 11516 ms",
+ "chats": true,
+ "changes the one-time password": true,
+ "meets over the internet": "819 ms",
+ "memory": "202 MB",
+ "done": true
+}

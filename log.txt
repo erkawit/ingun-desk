@@ -1,0 +1,41 @@
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_metal_impeller.mm(53)] Using the Impeller rendering backend (MetalSDF).
+2026-12-28 11:23:18.548 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.550 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.553 IngUn Desk[27602:77116] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.562 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.906 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.906 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.906 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.906 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.906 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.906 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.906 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.907 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.907 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:18.908 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.057 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.057 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.057 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.057 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.058 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.058 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.058 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.058 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.059 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.059 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.059 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.059 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.059 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.060 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.060 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.060 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.060 IngUn Desk[27602:77848] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.062 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.062 IngUn Desk[27602:77116] CoreAudio ADM: Selected input device: Microphone
+2026-12-28 11:23:19.062 IngUn Desk[27602:77847] postEvent: sink is nil, skipping event dispatch
+2026-12-28 11:23:19.063 IngUn Desk[27602:77116] CoreAudio ADM: Selected output device: Speakers
+2026-12-28 11:23:19.079 IngUn Desk[27602:77116] getDesktopSources
+2026-12-28 11:23:19.146 IngUn Desk[27602:77120] captureSources: 1
+2026-12-28 11:23:19.463 IngUn Desk[27602:77122] start screencapturekit capture: for  sourceId: 1, fps: 30
+2026-12-28 11:23:39.177 IngUn Desk[27602:77116] stop screencapturekit capture: trackID BC72CD5F-1999-417F-B4D2-77B471AB6DEE
+2026-12-28 11:23:39.191 IngUn Desk[27602:77130] video capturer stopped, trackID = BC72CD5F-1999-417F-B4D2-77B471AB6DEE
