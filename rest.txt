@@ -1,0 +1,1 @@
+At rest: 0.3% of one processor, 142 MB
