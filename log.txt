@@ -1,0 +1,83 @@
+12-29 00:52:36.133   951   951 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 00:52:56.706  3591  3642 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-29 00:53:11.114  4720  4720 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:11.130  4720  4720 I AndroidRuntime: Using default boot image
+12-29 00:53:11.130  4720  4720 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:11.333  4720  4720 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:12.811  4720  4720 D AndroidRuntime: Shutting down VM
+12-29 00:53:14.864  4819  4819 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:14.874  4819  4819 I AndroidRuntime: Using default boot image
+12-29 00:53:14.874  4819  4819 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:15.031  4819  4819 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:16.125  4819  4819 D AndroidRuntime: Shutting down VM
+12-29 00:53:18.101  4857  4857 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:18.105  4857  4857 I AndroidRuntime: Using default boot image
+12-29 00:53:18.105  4857  4857 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:18.235  4857  4857 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:19.329  4857  4857 D AndroidRuntime: Shutting down VM
+12-29 00:53:21.327  4976  4976 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:21.331  4976  4976 I AndroidRuntime: Using default boot image
+12-29 00:53:21.331  4976  4976 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:21.542  4976  4976 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:22.615  4976  4976 D AndroidRuntime: Shutting down VM
+12-29 00:53:24.620  5073  5073 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:24.625  5073  5073 I AndroidRuntime: Using default boot image
+12-29 00:53:24.625  5073  5073 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:24.824  5073  5073 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:26.055  5073  5073 D AndroidRuntime: Shutting down VM
+12-29 00:53:28.218  5182  5182 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:28.228  5182  5182 I AndroidRuntime: Using default boot image
+12-29 00:53:28.230  5182  5182 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:28.578  5182  5182 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:29.819  5182  5182 D AndroidRuntime: Shutting down VM
+12-29 00:53:31.907  5297  5297 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:31.917  5297  5297 I AndroidRuntime: Using default boot image
+12-29 00:53:31.917  5297  5297 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:32.088  5297  5297 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:33.278  5297  5297 D AndroidRuntime: Shutting down VM
+12-29 00:53:35.332  5411  5411 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:35.340  5411  5411 I AndroidRuntime: Using default boot image
+12-29 00:53:35.340  5411  5411 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:35.494  5411  5411 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:36.712  5411  5411 D AndroidRuntime: Shutting down VM
+12-29 00:53:38.788  5761  5761 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:38.797  5761  5761 I AndroidRuntime: Using default boot image
+12-29 00:53:38.797  5761  5761 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:38.909  5761  5761 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:39.957  5761  5761 D AndroidRuntime: Shutting down VM
+12-29 00:53:56.320  5963  5963 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:53:56.324  5963  5963 I AndroidRuntime: Using default boot image
+12-29 00:53:56.324  5963  5963 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:53:56.418  5963  5963 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:53:57.481  5963  5963 D AndroidRuntime: Shutting down VM
+12-29 00:54:40.190  6304  6326 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-29 00:54:52.061  6367  6367 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:54:52.068  6367  6367 I AndroidRuntime: Using default boot image
+12-29 00:54:52.068  6367  6367 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:54:52.237  6367  6367 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:54:53.391  6367  6367 D AndroidRuntime: Shutting down VM
+12-29 00:55:17.494  6580  6603 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-29 00:55:26.295  6638  6638 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:55:26.299  6638  6638 I AndroidRuntime: Using default boot image
+12-29 00:55:26.299  6638  6638 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:55:26.395  6638  6638 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:55:27.547  6638  6638 D AndroidRuntime: Shutting down VM
+12-29 00:55:51.780  6773  6793 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-29 00:56:00.575  6826  6826 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:56:00.579  6826  6826 I AndroidRuntime: Using default boot image
+12-29 00:56:00.579  6826  6826 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:56:00.667  6826  6826 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:56:01.742  6826  6826 D AndroidRuntime: Shutting down VM
+12-29 00:56:26.173  6968  6988 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-29 00:56:34.935  7026  7026 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:56:34.940  7026  7026 I AndroidRuntime: Using default boot image
+12-29 00:56:34.940  7026  7026 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:56:35.035  7026  7026 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:56:36.127  7026  7026 D AndroidRuntime: Shutting down VM
+12-29 00:56:59.798  7168  7190 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-29 00:57:08.640  7234  7234 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-29 00:57:08.644  7234  7234 I AndroidRuntime: Using default boot image
+12-29 00:57:08.644  7234  7234 I AndroidRuntime: Leaving lock profiling enabled
+12-29 00:57:08.726  7234  7234 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-29 00:57:09.776  7234  7234 D AndroidRuntime: Shutting down VM
+12-29 00:57:33.680  7419  7440 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
