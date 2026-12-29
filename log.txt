@@ -1,0 +1,45 @@
+
+(com.ingun.desk:5540): dbind-WARNING **: 04:41:39.019: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(com.ingun.desk:5540): Atk-CRITICAL **: 04:41:39.078: atk_socket_embed: assertion 'plug_id != NULL' failed
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+Got exception closing data channel on RTCPeerConnection::dispose: PlatformException(dataChannelCloseFailed, dataChannelClose() peerConnection is null, null, null)
+
+** (com.ingun.desk:5540): WARNING **: 04:42:10.233: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:10.532: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:10.802: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:11.085: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:11.388: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:11.623: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:11.867: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:12.104: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:12.348: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:12.586: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:12.825: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:13.067: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:13.311: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:13.549: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:13.786: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:14.025: Unable to find texture 93928566857056
+
+** (com.ingun.desk:5540): WARNING **: 04:42:14.263: Unable to find texture 93928566857056

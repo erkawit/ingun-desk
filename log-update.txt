@@ -1,0 +1,5 @@
+
+(com.ingun.desk:6293): dbind-WARNING **: 04:42:15.532: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(com.ingun.desk:6293): Atk-CRITICAL **: 04:42:15.592: atk_socket_embed: assertion 'plug_id != NULL' failed
+[IMPORTANT:flutter/shell/platform/embedder/embedder_surface_gl_impeller.cc(127)] Using the Impeller rendering backend (OpenGLESSDF).
