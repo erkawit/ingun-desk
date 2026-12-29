@@ -59,7 +59,7 @@ flutter build windows|macos|linux|apk --release
 
 ### Release
 
-Raise `version` in `pubspec.yaml`, write both CHANGELOGs, merge, and publish a GitHub release with the tag `v1.0.0`. The workflow attaches the files. Then update `website/release.js`.
+Raise `version` in `pubspec.yaml`, write both CHANGELOGs, merge, and publish a GitHub release with the tag, such as `v1.0.1`. The workflow attaches the files. Then update `website/release.js`.
 
 ## Limits
 

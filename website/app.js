@@ -74,7 +74,7 @@ start(EN, ["IngUn Desk | รีโมตเดสก์ท็อปสำหร�
   if (R.published) SYSTEMS.forEach(([k, n]) => button("herodl", k, n));
   for (const [k, n] of SYSTEMS) {
     $("d-" + k).replaceChildren(); button("d-" + k, k, n);
-    $("m-" + k).textContent = [R.published && L("รุ่น ", "Version ") + R.version, R[k].size, R[k].requires].filter(Boolean).join(", ");
+    $("m-" + k).textContent = [R.published && L("รุ่น ", "Version ") + (R[k].version || R.version), R[k].size, R[k].requires].filter(Boolean).join(", ");
   }
   optional("a-portable", R.windows.portable); optional("a-pkg", R.mac.pkg); optional("a-deb", R.linux.deb);
   $("sums").href = R.sums; $("sums").hidden = !R.published;
